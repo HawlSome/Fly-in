@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:28:29 by varandri            #+#    #+#            #
-#   Updated: 2026/10/15 18:54:53 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/15 20:08:20 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -21,3 +21,11 @@ class ZoneType(Enum):
     BLOCKED = "blocked"
     RESTRICTED = "restricted"
     PRIORITY = "priority"
+
+
+class DroneState(Enum):
+    """An Enum class that represents the state of a drone."""
+
+    STOP = "WAIT"
+    MOVE = "move"
+    ARRIVED = "arrived"

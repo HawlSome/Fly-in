@@ -6,12 +6,12 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/15 19:45:49 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/15 20:08:59 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A Module containing every classes used in the project."""
-from enums import ZoneType
+from enums import ZoneType, DroneState
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -58,3 +58,10 @@ class Hub(BaseModel):
     def get_coordinate(self) -> tuple[int, ...]:
         """A function that returns the coordinate of the actual hub."""
         return (self.x, self.y)
+
+
+class Drone(BaseModel):
+    """A class representing the MetaData of an Hub."""
+
+    id: int = Field(...)
+    state: DroneState = Field(default=DroneState.STOP)
