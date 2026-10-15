@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/15 19:06:39 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/15 19:45:49 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -21,6 +21,7 @@ class HubMetadata(BaseModel):
     zone_type: ZoneType = Field(default=ZoneType.NORMAL)
     color: str | None = Field(default=None)
     max_drones: int = Field(default=1)
+    max_link_capacity: int = Field(default=1)
 
 
 class Hub(BaseModel):
@@ -31,6 +32,8 @@ class Hub(BaseModel):
     y: int = Field(...)
     meta_data: HubMetadata = Field(...)
     move_cost: int = Field(default=0)
+    is_start: bool = Field(default=False)
+    is_end: bool = Field(default=False)
     next_hub: "Hub" | None = Field(default=None)
 
     @model_validator(mode="after")
