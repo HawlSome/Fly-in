@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/16 23:55:35 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/17 00:06:03 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -61,25 +61,27 @@ class FileParser:
             pass
         metadata = values[key + 1][metadata_idx:]
         values = values[key + 1][:metadata_idx].strip().split(" ")
-        if len(values) != 3:
-            raise ValueError(f"The line '{line}' contains invalid value.")
         if len(values) < 3 or len(values) > 4:
             raise ValueError(f"The line '{line}' contains invalid value.")
-        name, x, y = (values[i] for i in range(3))
-        start_hub["start_hub"]["name"] = name
+        key = 0
+        x, y = (values[key + 1], values[key + 2])
+        start_hub["start_hub"]["name"] = values[0]
         start_hub["start_hub"]["x"] = x
         start_hub["start_hub"]["y"] = y
-        if not (metadata.startswith('[') and metadata.endswith(']')):
+        if metadata and not (
+            metadata.startswith('[') and metadata.endswith(']')
+        ):
             raise ValueError(f"The line '{line}' contains invalid value.")
         metadata = metadata[1:-1]
         metadata_values: dict[str, Any] = {}
-        try:
-            metadata_values = {
-                k: v for value in metadata.split(' ')
-                for k, v in [value.split('=')]
-            }
-        except Exception:
-            raise ValueError(f"The line '{line}' contains invalid value.")
+        if metadata:
+            try:
+                metadata_values = {
+                    k: v for value in metadata.split(' ')
+                    for k, v in [value.split('=')]
+                }
+            except Exception:
+                raise ValueError(f"The line '{line}' contains invalid value.")
         start_hub["meta_data"] = metadata_values
         return start_hub
 
