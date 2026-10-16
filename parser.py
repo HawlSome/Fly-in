@@ -1,12 +1,13 @@
+#!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   parser.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/16 07:26:39 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/16 23:55:35 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -19,11 +20,12 @@ from typing import Any
 class FileParser:
     """A Top Parser that transform the map into a Json_File."""
 
-    def __init__(self) -> None:
+    def __init__(self) -> list[dict[str, Any]]:
         """Initialize the FileParser Class."""
         _, maps = argv
         self.maps = maps
         self.maps_representation: list[dict[str, Any]] = []
+        return self.maps_representation
 
     def __trim_comments(self, line: str) -> str:
         """Trim a line until a comment character '#'."""
@@ -43,26 +45,42 @@ class FileParser:
 
     def __get_start_hub(self, line: str) -> dict[str, Any]:
         start_hub: dict[str, Any] = {
-            "start_hub": {"x": "", "y": "", "metadata": {}}
+            "start_hub": {
+                "name": "start_hub", "x": "", "y": "",
+                "metadata": {}
+            }
         }
         values = [value.strip() for value in line.split(':')]
         if len(values) != 2:
             raise ValueError(f"The line '{line}' contains invalid value.")
         key = values.index("start_hub")
-        values = values[key + 1].split(" ")
-        if len(values) != 4:
+        metadata_idx = len(values[key + 1])
+        try:
+            metadata_idx = values[key + 1].index('[')
+        except Exception:
+            pass
+        metadata = values[key + 1][metadata_idx:]
+        values = values[key + 1][:metadata_idx].strip().split(" ")
+        if len(values) != 3:
             raise ValueError(f"The line '{line}' contains invalid value.")
-        key = values.index("start")
-        x, y = (values[key + 1], values[key + 2])
+        if len(values) < 3 or len(values) > 4:
+            raise ValueError(f"The line '{line}' contains invalid value.")
+        name, x, y = (values[i] for i in range(3))
+        start_hub["start_hub"]["name"] = name
         start_hub["start_hub"]["x"] = x
         start_hub["start_hub"]["y"] = y
-        metadata = values[key + 3]
-        if not (metadata.startswith("[") and metadata.endswith("]")):
+        if not (metadata.startswith('[') and metadata.endswith(']')):
             raise ValueError(f"The line '{line}' contains invalid value.")
-        values = [
-            value.strip() for value in 
-            metadata.lstrip("[").rstrip("]").split(" ")
-        ]
+        metadata = metadata[1:-1]
+        metadata_values: dict[str, Any] = {}
+        try:
+            metadata_values = {
+                k: v for value in metadata.split(' ')
+                for k, v in [value.split('=')]
+            }
+        except Exception:
+            raise ValueError(f"The line '{line}' contains invalid value.")
+        start_hub["meta_data"] = metadata_values
         return start_hub
 
     def parse_file(self) -> None:
@@ -78,7 +96,9 @@ class FileParser:
                         self.__get_drone_numbers(line)
                     )
                 elif "start_hub" in line:
-                    pass
+                    self.maps_representation.append(
+                        self.__get_start_hub(line)
+                    )
 
 
 class MainParser:
