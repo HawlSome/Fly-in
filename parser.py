@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/17 00:06:03 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/17 00:10:47 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -43,17 +43,19 @@ class FileParser:
         drone_numbers["nb_drones"] = key_values[key + 1]
         return drone_numbers
 
-    def __get_start_hub(self, line: str) -> dict[str, Any]:
+    def __get_start_hub(
+        self, line: str, hub_type: str = "hub"
+    ) -> dict[str, Any]:
         start_hub: dict[str, Any] = {
-            "start_hub": {
-                "name": "start_hub", "x": "", "y": "",
+            hub_type: {
+                "name": hub_type, "x": "", "y": "",
                 "metadata": {}
             }
         }
         values = [value.strip() for value in line.split(':')]
         if len(values) != 2:
             raise ValueError(f"The line '{line}' contains invalid value.")
-        key = values.index("start_hub")
+        key = values.index(hub_type)
         metadata_idx = len(values[key + 1])
         try:
             metadata_idx = values[key + 1].index('[')
@@ -65,9 +67,9 @@ class FileParser:
             raise ValueError(f"The line '{line}' contains invalid value.")
         key = 0
         x, y = (values[key + 1], values[key + 2])
-        start_hub["start_hub"]["name"] = values[0]
-        start_hub["start_hub"]["x"] = x
-        start_hub["start_hub"]["y"] = y
+        start_hub[hub_type]["name"] = values[0]
+        start_hub[hub_type]["x"] = x
+        start_hub[hub_type]["y"] = y
         if metadata and not (
             metadata.startswith('[') and metadata.endswith(']')
         ):
@@ -97,9 +99,9 @@ class FileParser:
                     self.maps_representation.append(
                         self.__get_drone_numbers(line)
                     )
-                elif "start_hub" in line:
+                elif "start_uhb" in line:
                     self.maps_representation.append(
-                        self.__get_start_hub(line)
+                        self.__get_start_hub(line, "start_hub")
                     )
 
 
