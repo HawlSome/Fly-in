@@ -7,22 +7,29 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/18 00:41:50 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/18 00:55:13 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A Module containing every classes used in the project."""
 from enums import ZoneType, DroneState
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_validator, ConfigDict
 
 
 class HubMetadata(BaseModel):
     """A class representing the MetaData of an Hub."""
 
-    zone_type: ZoneType = Field(default=ZoneType.NORMAL)
+    zone: ZoneType = Field(default=ZoneType.NORMAL)
     color: str | None = Field(default=None)
     max_drones: int = Field(default=1)
+    model_config = ConfigDict(extra="forbid")
+
+
+class ConnectionMetadata(BaseModel):
+    """A class representing the MetaData of a Hub Connection."""
+
     max_link_capacity: int = Field(default=1)
+    model_config = ConfigDict(extra="forbid")
 
 
 class Hub(BaseModel):
