@@ -1,12 +1,13 @@
+#!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   classes.py                                           :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/15 20:08:59 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/18 00:41:50 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -34,7 +35,7 @@ class Hub(BaseModel):
     move_cost: int = Field(default=0)
     is_start: bool = Field(default=False)
     is_end: bool = Field(default=False)
-    next_hub: "Hub" | None = Field(default=None)
+    next_hub: list[tuple["Hub", HubMetadata]] = Field(default=[])
 
     @model_validator(mode="after")
     def move_cost_setter(self) -> "Hub":
