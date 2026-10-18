@@ -9,4 +9,5 @@ dependencies = [
     "flake8-docstrings>=1.7.0",
     "mypy>=2.4.0",
     "pydantic>=2.14.1",
+    "pygame>=2.6.1",
 ]
