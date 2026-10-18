@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/18 20:47:48 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/18 21:35:24 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -53,12 +53,12 @@ class Hub(BaseModel):
         """Initialize the move cost of the current Hub."""
         metadata = self.metadata
         zone = metadata.zone
-        if zone == ZoneType.NORMAL:
-            self.move_cost = 1
-        if zone == ZoneType.RESTRICTED:
-            self.move_cost = 2
-        if zone == ZoneType.PRIORITY:
-            self.move_cost = 1
+        self.move_cost = {
+            ZoneType.BLOCKED: 0,
+            ZoneType.NORMAL: 1,
+            ZoneType.PRIORITY: 1,
+            ZoneType.RESTRICTED: 2
+        }[zone]
         return self
 
     @property
@@ -80,7 +80,7 @@ class Hub(BaseModel):
         return [
             {
                 "hub": hub.name,
-                "link_capacity": capacity,
+                "Link_capacity": capacity,
             }
             for hub, capacity in connections
         ]
