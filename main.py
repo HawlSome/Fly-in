@@ -7,17 +7,20 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/10/17 23:59:17 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/18 20:48:56 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-from parser import MapJson
+from parser import MainParser
 
 
 def main():
     try:
-        map = MapJson()
-        print("MAP - Transformed into a Json in: 'map.json'")
+        nbd, hubs = MainParser()
+        print(nbd)
+        for hb in hubs:
+            print(hb.model_dump())
+            print()
     except ValueError as e:
         print(
             "[ERROR] - "

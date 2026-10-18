@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/18 00:03:40 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/18 20:38:43 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,27 +15,27 @@
 from sys import argv
 from pathlib import Path
 from typing import Any
-from json import dump
+from classes import Hub, HubMetadata
 
 
-class MapJson:
-    """A Top Parser that transform the map into a Json_File."""
+class MapDict:
+    """A Top Parser that transform the map into a dict."""
+
+    def __new__(cls) -> dict[str, Any]:
+        self = super().__new__(cls)
+        self.__init__()
+        return self.__map_dict
 
     def __init__(self) -> None:
         """Initialize the FileParser Class."""
         _, maps = argv
-        json_file = Path("map.json")
-        self.map = maps
-        self.json: list[dict[str, Any]] = []
-        self.hubs: list[dict[str, Any]] = []
-        self.connection: list[dict[str, Any]] = []
-        with json_file.open(mode="w") as file:
-            dump(self.json, file, indent=2)
-        self.parse_file()
-        self.json.append({"hubs": self.hubs})
-        self.json.append({"connection": self.connection})
-        with json_file.open(mode="w") as file:
-            dump(self.json, file, indent=2)
+        self.__map = maps
+        self.__map_dict: dict[str, Any] = {}
+        self.__hubs: list[dict[str, Any]] = []
+        self.__connection: list[dict[str, Any]] = []
+        self.__parse_file()
+        self.__map_dict["hubs"] = self.__hubs
+        self.__map_dict["connection"] = self.__connection
 
     def __trim_comments(self, line: str) -> str:
         """Trim a line until a comment character '#'."""
@@ -139,32 +139,32 @@ class MapJson:
         connection["metadata"] = metadata_values
         return connection
 
-    def parse_file(self) -> None:
+    def __parse_file(self) -> None:
         """Read the map file and store its important value."""
-        path = Path(self.map)
+        path = Path(self.__map)
         with path.open(mode="r") as opened_file:
             for line in opened_file:
                 line = self.__trim_comments(line).lower()
                 if not line.strip():
                     continue
                 if "nb_drones" in line:
-                    self.json.append(
+                    self.__map_dict = (
                         self.__get_drone_numbers(line)
                     )
                 elif "start_hub" in line:
-                    self.hubs.append(
+                    self.__hubs.append(
                         self.__get_hub(line, "start_hub")
                     )
                 elif "end_hub" in line:
-                    self.hubs.append(
+                    self.__hubs.append(
                         self.__get_hub(line, "end_hub")
                     )
                 elif "hub" in line:
-                    self.hubs.append(
+                    self.__hubs.append(
                         self.__get_hub(line, "hub")
                     )
                 elif "connection" in line:
-                    self.connection.append(
+                    self.__connection.append(
                         self.__get_connection(line)
                     )
                 else:
@@ -176,4 +176,60 @@ class MapJson:
 class MainParser:
     """A Top Parser that a Json_File representation of the map."""
 
-    pass
+    def __new__(cls) -> tuple[int, list[Hub]]:
+        self = super().__new__(cls)
+        self.__init__()
+        return (self.__nb_drones, self.__hubs)
+
+    def __init__(self):
+        self.__map_dict = MapDict()
+        self.__nb_drones = int(self.__map_dict["nb_drones"])
+        self.__hubs: list[Hub] = []
+        self.__store_hubs()
+        self.__connect_hubs()
+
+    def __store_hubs(self) -> None:
+        from enums import HubType, ZoneType
+        hubs = self.__map_dict["hubs"]
+        for hub in hubs:
+            if hub["metadata"].get("zone"):
+                hub["metadata"]["zone"] = (
+                    ZoneType(hub["metadata"]["zone"])
+                )
+            hub["metadata"] = HubMetadata.model_validate(
+                hub["metadata"]
+            )
+            hub["type"] = HubType(hub["type"])
+            self.__hubs.append(
+                Hub.model_validate(hub)
+            )
+
+    def __connect_hubs(self) -> None:
+        from classes import ConnectionMetadata
+        hubs = {hub.name: hub for hub in self.__hubs}
+        connections = self.__map_dict["connection"]
+        for connection in connections:
+            hub_a, hub_b, metadata = connection.values()
+            stored_hub_a: Hub | None = hubs.get(hub_a)
+            stored_hub_b: Hub | None = hubs.get(hub_b)
+            if not (stored_hub_b and stored_hub_a):
+                raise ValueError("A Hub Connection Error has happened.")
+            link_metadata = ConnectionMetadata.model_validate(metadata)
+            link_capacity = link_metadata.max_link_capacity
+            link_a_b = (stored_hub_b, link_capacity)
+            link_b_a = (stored_hub_a, link_capacity)
+            if (
+                (
+                    link_a_b in stored_hub_a.next_hub
+                    or link_a_b in stored_hub_b.prev_hub
+                ) or
+                (
+                    link_b_a in stored_hub_b.next_hub
+                    or link_b_a in stored_hub_a.prev_hub
+                )
+            ):
+                raise ValueError(
+                    f"The Hub Connection '{hub_a} - {hub_b}' already exists."
+                )
+            stored_hub_a.next_hub.append(link_a_b)
+            stored_hub_b.prev_hub.append(link_b_a)
