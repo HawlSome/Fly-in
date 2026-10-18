@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/18 21:35:24 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/18 21:38:52 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -62,12 +62,12 @@ class Hub(BaseModel):
         return self
 
     @property
-    def is_priority(self) -> bool:
+    def priority(self) -> bool:
         """A function that returns if the Hub is prior."""
         return self.metadata.zone == ZoneType.PRIORITY
 
     @property
-    def get_coordinate(self) -> tuple[int, ...]:
+    def coordinate(self) -> tuple[int, ...]:
         """A function that returns the coordinate of the actual hub."""
         return (self.x, self.y)
 
