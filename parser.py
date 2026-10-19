@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   parser.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/18 20:38:43 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/19 15:46:03 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,16 +15,11 @@
 from sys import argv
 from pathlib import Path
 from typing import Any
-from classes import Hub, HubMetadata
+from classes import Hub, HubMetadata, Drone
 
 
 class MapDict:
     """A Top Parser that transform the map into a dict."""
-
-    def __new__(cls) -> dict[str, Any]:
-        self = super().__new__(cls)
-        self.__init__()
-        return self.__map_dict
 
     def __init__(self) -> None:
         """Initialize the FileParser Class."""
@@ -172,21 +167,21 @@ class MapDict:
                         f"The line '{line}' contains invalid value."
                     )
 
+    def parse_map_dict(self) -> dict[str, Any]:
+        return self.__map_dict
+
 
 class MainParser:
     """A Top Parser that a Json_File representation of the map."""
 
-    def __new__(cls) -> tuple[int, list[Hub]]:
-        self = super().__new__(cls)
-        self.__init__()
-        return (self.__nb_drones, self.__hubs)
-
-    def __init__(self):
-        self.__map_dict = MapDict()
+    def __init__(self) -> None:
+        self.__map_dict = MapDict().parse_map_dict()
         self.__nb_drones = int(self.__map_dict["nb_drones"])
         self.__hubs: list[Hub] = []
+        self.__drones: list[Drone] = []
         self.__store_hubs()
         self.__connect_hubs()
+        self.__init_drones()
 
     def __store_hubs(self) -> None:
         from enums import HubType, ZoneType
@@ -233,3 +228,12 @@ class MainParser:
                 )
             stored_hub_a.next_hub.append(link_a_b)
             stored_hub_b.prev_hub.append(link_b_a)
+
+    def __init_drones(self) -> None:
+        for i in range(self.__nb_drones):
+            self.__drones.append(
+                Drone(id=i + 1)
+            )
+
+    def parse(self) -> tuple[list[Drone], list[Hub]]:
+        return (self.__drones, self.__hubs)
