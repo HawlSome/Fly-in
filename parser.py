@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/19 15:46:03 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/20 16:43:18 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -58,8 +58,8 @@ class MapDict:
                 "metadata": {},
                 "type": hub_type
         }
-        values = [value.strip() for value in line.split(':')]
-        if len(values) != 2:
+        values = [value for value in line.split(':')]
+        if len(values) > 3:
             raise ValueError(f"The line '{line}' contains invalid value.")
         key = values.index(hub_type)
         metadata_idx = len(values[key + 1])
@@ -68,10 +68,12 @@ class MapDict:
         except Exception:
             pass
         metadata = values[key + 1][metadata_idx:]
-        values = values[key + 1][:metadata_idx].strip().split(" ")
+        values = values[key + 1].strip()[:metadata_idx - 1].strip().split(" ")
+        print(values)
         if len(values) != 3:
             raise ValueError(f"The line '{line}' contains invalid value.")
         name, x, y = (values[i] for i in range(3))
+        print(name)
         hub["name"] = name
         hub["x"] = x
         hub["y"] = y
