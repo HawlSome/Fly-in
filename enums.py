@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   enums.py                                             :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:28:29 by varandri            #+#    #+#            #
-#   Updated: 2026/10/17 23:58:23 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/22 16:51:37 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -35,6 +35,13 @@ class ZoneType(Enum):
 class DroneState(Enum):
     """An Enum class that represents the state of a drone."""
 
-    STOP = "WAIT"
+    STOP = "wait"
     MOVE = "move"
     ARRIVED = "arrived"
+
+
+class HubStatus(Enum):
+    """An Enum class that represents the status of an Hub."""
+
+    OCCUPIED = "occupied"
+    FREE = "free"

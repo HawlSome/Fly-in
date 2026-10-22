@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   classes.py                                           :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/18 21:38:52 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/22 16:55:26 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A Module containing every classes used in the project."""
-from enums import ZoneType, DroneState, HubType
+from enums import ZoneType, DroneState, HubType, HubStatus
 from pydantic import (
     BaseModel, Field, model_validator, ConfigDict, field_serializer
 )
@@ -41,12 +41,14 @@ class Hub(BaseModel):
     type: HubType = Field(...)
     x: int = Field(...)
     y: int = Field(...)
-    metadata: HubMetadata = Field(...)
     move_cost: int = Field(default=0)
     is_start: bool = Field(default=False)
     is_end: bool = Field(default=False)
     prev_hub: list[tuple["Hub", int]] = Field(default=[])
     next_hub: list[tuple["Hub", int]] = Field(default=[])
+    metadata: HubMetadata = Field(...)
+    drones: list["Drone"] = Field(default=[])
+    status: HubStatus = Field(default=HubStatus.FREE)
 
     @model_validator(mode="after")
     def move_cost_setter(self) -> "Hub":
@@ -76,7 +78,7 @@ class Hub(BaseModel):
         self,
         connections: list[tuple["Hub", int]],
     ) -> list[dict[str, str | int]]:
-        """A serializer for the model_dump()"""
+        """Serialize the actual model for the model_dump() ."""
         return [
             {
                 "hub": hub.name,
@@ -85,9 +87,41 @@ class Hub(BaseModel):
             for hub, capacity in connections
         ]
 
+    def store_drone(self, drone: "Drone") -> None:
+        """Store a drone to the actual hub."""
+        hub_type = self.type
+        max_drones = self.metadata.max_drones
+        if hub_type == HubType.HUB and len(self.drones) >= max_drones:
+            self.status = HubStatus.OCCUPIED
+            return
+        self.drones.append(drone)
+
+    def remove_drone(self, drone: "Drone") -> None:
+        """Remove a drone to the actual hub."""
+        if drone in self.drones:
+            drone_idx = self.drones.index(drone)
+            self.drones.pop(drone_idx)
+        if self.status == HubStatus.OCCUPIED:
+            self.status = HubStatus.FREE
+
 
 class Drone(BaseModel):
     """A class representing the MetaData of an Hub."""
 
     id: int = Field(...)
     state: DroneState = Field(default=DroneState.STOP)
+    actual_hub: Hub | None = Field(default=None)
+
+    def move_to_hub(self, *, origin: Hub | None, dest: Hub) -> None:
+        """Move a drone from an origin hub to a destinated Hub."""
+        if origin:
+            origin.remove_drone(self)
+        dest.store_drone(self)
+        self.actual_hub = dest
+
+    @field_serializer("actual_hub")
+    def serialize_connections(self, actual_hub: Hub | None) -> str:
+        """Serialize the actual model for the model_dump()."""
+        if actual_hub:
+            return actual_hub.name
+        return ""
