@@ -1,0 +1,51 @@
+# ########################################################################### #
+#                                                                             #
+#                                                          :::      ::::::::  #
+#   pathfinder.py                                        :+:      :+:    :+:  #
+#                                                      +:+ +:+         +:+    #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#                                                  +#+#+#+#+#+   +#+          #
+#   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
+#   Updated: 2026/10/22 22:41:40 by varandri           ###   ########.fr      #
+#                                                                             #
+# ########################################################################### #
+
+"""A module that contains the Pathfinder class."""
+from classes import Hub
+
+
+class PathFinder:
+    """A classs that represents the pathfinder"""
+
+    def __init__(self) -> None:
+        self.__path: dict[Hub, tuple[int, int]] = {}
+
+    def __get_optimal_choice(
+        self, choices_heap: dict[Hub, tuple[int, int]]
+    ) -> dict[Hub, tuple[int, int]]:
+        return choices_heap
+
+    def __dijkstra(self, *, hubs: list[Hub], origin: Hub, dest: Hub) -> None:
+        hubs = hubs[:]
+        actual_hub = origin
+        while hubs:
+            choices_heap: dict[Hub, tuple[int, int]] = {}
+            for nxt in actual_hub.next_hub:
+                hub, max_link = nxt
+                choices_heap[hub] = (hub.move_cost, int(hub.priority))
+            hubs.remove(actual_hub)
+        if dest not in self.__path:
+            raise ValueError("The end_hub is not connected to any Hub.")
+
+    def get_path(
+        self, *, hubs: list[Hub], origin: Hub, dest: Hub
+    ) -> tuple[list[Hub], int]:
+        """Returns the best path from one origin to a destination and
+        its total cost"""
+        self.__dijkstra(hubs=hubs, origin=origin, dest=dest)
+        path = list(self.__path.keys())[::-1]
+        total_cost: int = 0
+        for hub, cost_and_priority in self.__path.items():
+            cost, priority = cost_and_priority
+            total_cost += cost
+        return (path, total_cost)

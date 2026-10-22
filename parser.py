@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/22 16:54:17 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/23 00:43:11 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 from classes import Hub, HubMetadata, Drone
 from enums import HubType
+import re
 
 
 class MapDict:
@@ -32,6 +33,12 @@ class MapDict:
         self.__parse_file()
         self.__map_dict["hubs"] = self.__hubs
         self.__map_dict["connection"] = self.__connection
+
+    @property
+    def __drone_number_pattern(self) -> re.Pattern:
+        return re.compile(
+            r"^nb_drones:\s?(?P<nb_drones>(\+?|-?)\d+)$"
+        )
 
     def __trim_comments(self, line: str) -> str:
         """Trim a line until a comment character '#'."""
