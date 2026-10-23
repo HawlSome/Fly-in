@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/24 00:13:43 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/24 00:22:29 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -42,12 +42,12 @@ class PathFinder:
                 if hub == ignore or hub.status == HubStatus.OCCUPIED:
                     continue
                 choices_heap[hub] = (hub.move_cost, int(hub.priority))
-                best_choice = min(
-                    choices_heap,
-                    key=lambda k: choices_heap[k][0] - choices_heap[k][1]
-                )
-                self.__single_path[best_choice] = choices_heap[best_choice]
             hubs.remove(actual_hub)
+            best_choice = min(
+                choices_heap,
+                key=lambda k: choices_heap[k][0] - choices_heap[k][1]
+            )
+            self.__single_path[best_choice] = choices_heap[best_choice]
         if dest not in self.__single_path:
             raise ValueError("The end_hub is not connected to any Hub.")
 
@@ -63,7 +63,7 @@ class PathFinder:
         ignore: Hub | None = None
         if self.__multiple_path:
             path = random.choice(self.__multiple_path)[0]
-            ignore = random.choice(path)
+            ignore = random.choice(path[1:])
         self.__dijkstra(hubs=hubs, origin=origin, dest=dest, ignore=ignore)
         path = list(self.__single_path.keys())
         total_cost: int = 0
