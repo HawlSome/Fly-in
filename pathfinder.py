@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/23 23:07:36 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/23 23:30:23 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -53,7 +53,7 @@ class PathFinder:
         """Return the best path and its total cost."""
         ignore: Hub | None = None
         self.__dijkstra(hubs=hubs, origin=origin, dest=dest, ignore=ignore)
-        path = list(self.__single_path.keys())[::-1]
+        path = list(self.__single_path.keys())
         total_cost: int = 0
         for hub, cost_and_priority in self.__single_path.items():
             cost, priority = cost_and_priority
