@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/23 21:26:50 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/23 22:27:49 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -36,7 +36,7 @@ class MapDict:
         end = len(line)
         if '#' in line:
             end = line.index('#')
-        return line[:end].strip()
+        return line[:end].strip().strip('\n')
 
     def __get_metadata(self, metadata: str) -> dict[str, Any]:
         metadata = "{" + metadata.replace(" ", ", ") + "}"
@@ -84,7 +84,7 @@ class MapDict:
         pattern = re.compile(
             r"^connection:\s{0,}"
             r"(?P<hub_a>[^\s-]+)-"
-            r"(?P<hub_b>[^\s-]+)\n{0,1}"
+            r"(?P<hub_b>[^\s-]+)"
             r"(\s{1,}\[(?P<metadata>[^\]]{0,})\]){0,1}$"
         )
         match_line = pattern.match(line)

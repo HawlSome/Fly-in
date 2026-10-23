@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/23 21:24:49 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/23 22:19:40 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -27,7 +27,7 @@ class HubMetadata(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class   ConnectionMetadata(BaseModel):
+class ConnectionMetadata(BaseModel):
     """A class representing the MetaData of a Hub Connection."""
 
     max_link_capacity: int = Field(default=1)
