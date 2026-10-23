@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/23 00:43:11 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/23 07:17:20 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -37,7 +37,19 @@ class MapDict:
     @property
     def __drone_number_pattern(self) -> re.Pattern:
         return re.compile(
-            r"^nb_drones:\s?(?P<nb_drones>(\+?|-?)\d+)$"
+            r"^nb_drones:\s?(?P<nb_drones>(\+?)\d+)$"
+        )
+
+    @property
+    def __hubs_pattern(self) -> re.Pattern:
+        return re.compile(
+            r"^(?P<hub_type>hub|start_hub):\s{0,1}"
+            r"(?P<name>[^\s-])\s{1,}"
+            r"(?P<x>[+-]{0,1}\d+)\s{1,}"
+            r"(?P<y>[+-]{0,1}\d+)\s{1,}"
+            r"""\[{1,1}(((?P<meta_key>max_drones|zone|color)=
+            (?P<meta_value>[^\s]+)\s{0,})){0,}\]$
+            """
         )
 
     def __trim_comments(self, line: str) -> str:
