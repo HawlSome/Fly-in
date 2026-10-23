@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/23 19:42:36 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/23 21:26:50 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -33,7 +33,7 @@ class MapDict:
 
     def __trim_comments(self, line: str) -> str:
         """Trim a line until a comment character '#'."""
-        end = len(line) - 1
+        end = len(line)
         if '#' in line:
             end = line.index('#')
         return line[:end].strip()
@@ -53,7 +53,7 @@ class MapDict:
         pattern = re.compile(
             r"^nb_drones:\s?(?P<nb_drones>(\+?)\d+)$"
         )
-        match_line = pattern.match(line)
+        match_line = pattern.fullmatch(line)
         if not match_line:
             raise ValueError(f"The line --{line}-- is an invalid format.")
         drone_numbers = match_line.groupdict()
@@ -69,12 +69,12 @@ class MapDict:
             r"(?P<y>[+-]?\d+)"
             r"(\s{1,}\[(?P<metadata>[^\]]{0,})\]){0,1}$"
         )
-        match_line = pattern.match(line)
+        match_line = pattern.fullmatch(line)
         if not match_line:
             raise ValueError(f"The line --{line}-- is an invalid format.")
         hub = match_line.groupdict()
         metadata = hub["metadata"]
-        hub["metadata"] = "{}"
+        hub["metadata"] = {}
         if metadata:
             hub["metadata"] = self.__get_metadata(metadata)
         return hub
@@ -84,7 +84,7 @@ class MapDict:
         pattern = re.compile(
             r"^connection:\s{0,}"
             r"(?P<hub_a>[^\s-]+)-"
-            r"(?P<hub_b>[^\s-]+)"
+            r"(?P<hub_b>[^\s-]+)\n{0,1}"
             r"(\s{1,}\[(?P<metadata>[^\]]{0,})\]){0,1}$"
         )
         match_line = pattern.match(line)
@@ -92,7 +92,7 @@ class MapDict:
             raise ValueError(f"The line --{line}-- is an invalid format.")
         connection = match_line.groupdict()
         metadata = connection["metadata"]
-        connection["metadata"] = "{}"
+        connection["metadata"] = {}
         if metadata:
             connection["metadata"] = self.__get_metadata(metadata)
         return connection
@@ -158,74 +158,84 @@ class MainParser:
     def __init__(self) -> None:
         """Initialize the instance of the actual class."""
         self.__map_dict = MapDict().parse_map_dict()
-        print(self.__map_dict)
         self.__nb_drones: int
         self.__hubs: list[Hub] = []
         self.__drones: list[Drone] = []
-        # self.__store_hubs()
-        # self.__connect_hubs()
-        # self.__init_drones()
+        self.__store_dicts()
+        self.__init_drones()
 
-    # def __store_hubs(self) -> None:
-    #     from enums import HubType, ZoneType
-    #     hubs = self.__map_dict["hubs"]
-    #     for hub in hubs:
-    #         if hub["metadata"].get("zone"):
-    #             hub["metadata"]["zone"] = (
-    #                 ZoneType(hub["metadata"]["zone"])
-    #             )
-    #         hub["metadata"] = HubMetadata.model_validate(
-    #             hub["metadata"]
-    #         )
-    #         hub["type"] = HubType(hub["type"])
-    #         self.__hubs.append(
-    #             Hub.model_validate(hub)
-    #         )
+    def __store_dicts(self) -> None:
+        dicts = self.__map_dict
+        if dicts and not dicts[0].get("nb_drones"):
+            raise ValueError(
+                "The first line should start with the"
+                " definition of numbers of drones."
+            )
+        while self.__map_dict:
+            dct = self.__map_dict.pop(0)
+            if dct.get("nb_drones"):
+                self.__nb_drones = dct["nb_drones"]
+            elif dct.get("name"):
+                self.__store_hubs(dct)
+            elif dct.get("hub_a"):
+                self.__connect_hubs(dct)
 
-    # def __connect_hubs(self) -> None:
-    #     from classes import ConnectionMetadata
-    #     hubs = {hub.name: hub for hub in self.__hubs}
-    #     connections = self.__map_dict["connection"]
-    #     for connection in connections:
-    #         hub_a, hub_b, metadata = connection.values()
-    #         stored_hub_a: Hub | None = hubs.get(hub_a)
-    #         stored_hub_b: Hub | None = hubs.get(hub_b)
-    #         if not (stored_hub_b and stored_hub_a):
-    #             raise ValueError("A Hub Connection Error has happened.")
-    #         link_metadata = ConnectionMetadata.model_validate(metadata)
-    #         link_capacity = link_metadata.max_link_capacity
-    #         link_a_b = (stored_hub_b, link_capacity)
-    #         link_b_a = (stored_hub_a, link_capacity)
-    #         if (
-    #             (
-    #                 link_a_b in stored_hub_a.next_hub
-    #                 or link_a_b in stored_hub_b.prev_hub
-    #             ) or
-    #             (
-    #                 link_b_a in stored_hub_b.next_hub
-    #                 or link_b_a in stored_hub_a.prev_hub
-    #             )
-    #         ):
-    #             raise ValueError(
-    #                 f"The Hub Connection '{hub_a} - {hub_b}' already exists."
-    #             )
-    #         stored_hub_a.next_hub.append(link_a_b)
-    #         stored_hub_b.prev_hub.append(link_b_a)
+    def __store_hubs(self, hub: dict[str, Any]) -> None:
+        from enums import HubType, ZoneType
+        if hub["metadata"].get("zone"):
+            hub["metadata"]["zone"] = (
+                ZoneType(hub["metadata"]["zone"])
+            )
+        hub["metadata"] = HubMetadata.model_validate(
+            hub["metadata"]
+        )
+        hub["type"] = HubType(hub["type"])
+        self.__hubs.append(
+            Hub.model_validate(hub)
+        )
 
-    # def __get_start_hub(self) -> Hub:
-    #     hubs = self.__hubs
-    #     start_hub: Hub
-    #     for hub in hubs:
-    #         if hub.type == HubType.START:
-    #             start_hub = hub
-    #     return start_hub
+    def __connect_hubs(self, connection: dict[str, Any]) -> None:
+        from classes import ConnectionMetadata
+        hubs = {hub.name: hub for hub in self.__hubs}
+        hub_a, hub_b, metadata = connection.values()
+        stored_hub_a: Hub | None = hubs.get(hub_a)
+        stored_hub_b: Hub | None = hubs.get(hub_b)
+        if not (stored_hub_b and stored_hub_a):
+            raise ValueError("A Hub Connection Error has happened.")
+        link_metadata = ConnectionMetadata.model_validate(metadata)
+        link_capacity = link_metadata.max_link_capacity
+        link_a_b = (stored_hub_b, link_capacity)
+        link_b_a = (stored_hub_a, link_capacity)
+        if (
+            (
+                link_a_b in stored_hub_a.next_hub
+                or link_a_b in stored_hub_b.prev_hub
+            ) or
+            (
+                link_b_a in stored_hub_b.next_hub
+                or link_b_a in stored_hub_a.prev_hub
+            )
+        ):
+            raise ValueError(
+                f"The Hub Connection '{hub_a} - {hub_b}' already exists."
+            )
+        stored_hub_a.next_hub.append(link_a_b)
+        stored_hub_b.prev_hub.append(link_b_a)
 
-    # def __init_drones(self) -> None:
-    #     start_hub = self.__get_start_hub()
-    #     for i in range(self.__nb_drones):
-    #         drone = Drone(id=i + 1)
-    #         drone.move_to_hub(origin=None, dest=start_hub)
-    #         self.__drones.append(drone)
+    def __get_start_hub(self) -> Hub:
+        hubs = self.__hubs
+        start_hub: Hub
+        for hub in hubs:
+            if hub.type == HubType.START:
+                start_hub = hub
+        return start_hub
+
+    def __init_drones(self) -> None:
+        start_hub = self.__get_start_hub()
+        for i in range(self.__nb_drones):
+            drone = Drone(id=i + 1)
+            drone.move_to_hub(origin=None, dest=start_hub)
+            self.__drones.append(drone)
 
     def parse(self) -> tuple[list[Drone], list[Hub]]:
         """Return the list of initialized drones and Hubs."""
