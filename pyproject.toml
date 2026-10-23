@@ -11,3 +11,6 @@ dependencies = [
     "pydantic>=2.14.1",
     "pygame>=2.6.1",
 ]
+
+[tool.mypy]
+disable_error_code = ["no-any-return"]

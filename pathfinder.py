@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/22 22:41:40 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/23 22:36:08 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,9 +15,10 @@ from classes import Hub
 
 
 class PathFinder:
-    """A classs that represents the pathfinder"""
+    """A classs that represents the pathfinder."""
 
     def __init__(self) -> None:
+        """Initialize the instance of this class."""
         self.__path: dict[Hub, tuple[int, int]] = {}
 
     def __get_optimal_choice(
@@ -40,8 +41,7 @@ class PathFinder:
     def get_path(
         self, *, hubs: list[Hub], origin: Hub, dest: Hub
     ) -> tuple[list[Hub], int]:
-        """Returns the best path from one origin to a destination and
-        its total cost"""
+        """Return the best path and its total cost."""
         self.__dijkstra(hubs=hubs, origin=origin, dest=dest)
         path = list(self.__path.keys())[::-1]
         total_cost: int = 0
