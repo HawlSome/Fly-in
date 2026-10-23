@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/23 22:36:08 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/23 22:48:39 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -19,7 +19,8 @@ class PathFinder:
 
     def __init__(self) -> None:
         """Initialize the instance of this class."""
-        self.__path: dict[Hub, tuple[int, int]] = {}
+        self.__single_path: dict[Hub, tuple[int, int]] = {}
+        self.__multiple_path: list[tuple[list[Hub], int]] = []
 
     def __get_optimal_choice(
         self, choices_heap: dict[Hub, tuple[int, int]]
@@ -35,17 +36,22 @@ class PathFinder:
                 hub, max_link = nxt
                 choices_heap[hub] = (hub.move_cost, int(hub.priority))
             hubs.remove(actual_hub)
-        if dest not in self.__path:
+        if dest not in self.__single_path:
             raise ValueError("The end_hub is not connected to any Hub.")
+
+    def __yens(
+        self, *, hubs: list[Hub], origin: Hub, dest: Hub, nb_drones: int
+    ) -> None:
+        pass
 
     def get_path(
         self, *, hubs: list[Hub], origin: Hub, dest: Hub
     ) -> tuple[list[Hub], int]:
         """Return the best path and its total cost."""
         self.__dijkstra(hubs=hubs, origin=origin, dest=dest)
-        path = list(self.__path.keys())[::-1]
+        path = list(self.__single_path.keys())[::-1]
         total_cost: int = 0
-        for hub, cost_and_priority in self.__path.items():
+        for hub, cost_and_priority in self.__single_path.items():
             cost, priority = cost_and_priority
             total_cost += cost
         return (path, total_cost)

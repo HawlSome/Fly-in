@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/10/23 18:59:09 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/23 22:49:11 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -22,7 +22,6 @@ def main() -> None:
         for drone in drones:
             print(drone.model_dump())
             print()
-        print()
     except ValueError as e:
         print(
             "[ERROR] - "
