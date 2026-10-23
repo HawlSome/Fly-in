@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/23 22:48:39 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/23 23:07:36 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -27,7 +27,10 @@ class PathFinder:
     ) -> dict[Hub, tuple[int, int]]:
         return choices_heap
 
-    def __dijkstra(self, *, hubs: list[Hub], origin: Hub, dest: Hub) -> None:
+    def __dijkstra(
+        self, *, hubs: list[Hub], origin: Hub, dest: Hub,
+        ignore: Hub | None
+    ) -> None:
         hubs = hubs[:]
         actual_hub = origin
         while hubs:
@@ -48,7 +51,8 @@ class PathFinder:
         self, *, hubs: list[Hub], origin: Hub, dest: Hub
     ) -> tuple[list[Hub], int]:
         """Return the best path and its total cost."""
-        self.__dijkstra(hubs=hubs, origin=origin, dest=dest)
+        ignore: Hub | None = None
+        self.__dijkstra(hubs=hubs, origin=origin, dest=dest, ignore=ignore)
         path = list(self.__single_path.keys())[::-1]
         total_cost: int = 0
         for hub, cost_and_priority in self.__single_path.items():
