@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/24 11:03:01 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/24 11:04:55 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -46,8 +46,8 @@ class PathFinder:
                 if hub == ignore:
                     continue
                 if (
-                    hub_cost[hub][0] >= cost + hub.move_cost and
-                    hub_cost[hub][1] <= priority + int(hub.priority)
+                    hub_cost[hub][0] > cost + hub.move_cost and
+                    hub_cost[hub][1] < priority + int(hub.priority)
                 ):
                     hub_cost[hub] = (
                         cost + hub.move_cost, priority + int(hub.priority)
