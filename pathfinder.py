@@ -6,14 +6,16 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/24 00:22:29 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/24 11:03:01 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A module that contains the Pathfinder class."""
 from classes import Hub
-from enums import HubStatus
+# from enums import HubStatus
 import random
+from sys import maxsize
+import heapq
 
 
 class PathFinder:
@@ -33,23 +35,25 @@ class PathFinder:
         self, *, hubs: list[Hub], origin: Hub, dest: Hub,
         ignore: Hub | None
     ) -> None:
-        hubs = hubs[:]
-        actual_hub = origin
-        while hubs:
-            choices_heap: dict[Hub, tuple[int, int]] = {}
-            for nxt in actual_hub.next_hub:
-                hub, max_link = nxt
-                if hub == ignore or hub.status == HubStatus.OCCUPIED:
+        minsize = -maxsize
+        hub_cost = {hub: (maxsize, minsize) for hub in hubs}
+        hub_cost[origin] = (0, int(origin.priority))
+        hub_to_visit = [(origin, 0, int(origin.priority))]
+        while hub_to_visit:
+            hub, cost, priority = heapq.heappop(hub_to_visit)
+            for nxt in hub.next_hub:
+                hub, _ = nxt
+                if hub == ignore:
                     continue
-                choices_heap[hub] = (hub.move_cost, int(hub.priority))
-            hubs.remove(actual_hub)
-            best_choice = min(
-                choices_heap,
-                key=lambda k: choices_heap[k][0] - choices_heap[k][1]
-            )
-            self.__single_path[best_choice] = choices_heap[best_choice]
-        if dest not in self.__single_path:
-            raise ValueError("The end_hub is not connected to any Hub.")
+                if (
+                    hub_cost[hub][0] >= cost + hub.move_cost and
+                    hub_cost[hub][1] <= priority + int(hub.priority)
+                ):
+                    hub_cost[hub] = (
+                        cost + hub.move_cost, priority + int(hub.priority)
+                    )
+                heapq.heappush(hub_to_visit, (hub,) + hub_cost[hub])
+        pass
 
     def __yens(
         self, *, hubs: list[Hub], origin: Hub, dest: Hub, nb_drones: int
