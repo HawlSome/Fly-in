@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/25 12:40:32 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/25 13:46:25 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -53,33 +53,36 @@ class PathFinder:
         ignore: Hub | None = None
     ) -> None:
         minsize = -maxsize
-        hub_cost = {hub: (maxsize, minsize) for hub in hubs}
-        hub_cost[origin.name] = (0, int(origin.priority))
+        hub_relaxation = {hub: (maxsize, minsize) for hub in hubs}
+        hub_relaxation[origin.name] = (0, int(origin.priority))
         hub_to_visit = [(origin, 0, int(origin.priority))]
+        if not origin.next_hub:
+            raise ValueError(
+                f"start_hub '{origin.name}' has no forward link"
+            )
         while hub_to_visit:
-            hub, cost, priority = heapq.heappop(hub_to_visit)
-            if (cost, priority) != hub_cost[hub.name]:
-                continue
-            if hub == dest:
+            start, start_cost, start_priority = heapq.heappop(hub_to_visit)
+            if start == dest:
                 break
-            for nxt in hub.next_hub:
-                hub, _ = nxt
-                if hub == ignore or hub == origin:
+            if (start_cost, start_priority) != hub_relaxation[start.name]:
+                continue
+            for nxt, _ in start.next_hub:
+                nxt_cost, nxt_priority = hub_relaxation[nxt.name]
+                if nxt == ignore or not nxt.move_cost:
                     continue
-                if hub != dest and not hub.move_cost:
+                if nxt == origin:
                     continue
-                new_cost = cost + hub.move_cost
-                new_priority = priority + int(hub.priority)
-                act_cost, act_priority = hub_cost[hub.name]
-                if (new_cost, -new_priority) < (act_cost, -act_priority):
-                    hub_cost[hub.name] = (new_cost, new_priority)
+                relax_cost = start_cost + nxt.move_cost
+                relax_priority = start_priority + int(nxt.priority)
+                if (relax_cost, -relax_priority) < (nxt_cost, -nxt_priority):
+                    hub_relaxation[nxt.name] = (relax_cost, relax_priority)
                     heapq.heappush(
-                        hub_to_visit, (hub, new_cost, -new_priority)
+                        hub_to_visit, (nxt, relax_cost, -relax_priority)
                     )
-        dest_cost, _ = hub_cost[dest.name]
+        dest_cost, _ = hub_relaxation[dest.name]
         if dest_cost == maxsize:
             return
-        path = self.__path(hub_cost, origin, dest)
+        path = self.__path(hub_relaxation, origin, dest)
         self.__multiple_path.append({dest_cost: path})
 
     def __yens(
