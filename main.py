@@ -7,21 +7,30 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/10/23 22:49:11 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/25 10:51:05 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """The main entry of the program."""
+from enums import HubType
+from classes import Hub
 from parser import MainParser
+from pathfinder import PathFinder
 
 
 def main() -> None:
     """Test function for the main program."""
     try:
         drones, hubs = MainParser().parse()
-        for drone in drones:
-            print(drone.model_dump())
-            print()
+        start: Hub
+        end: Hub
+        for hub in hubs:
+            if hub.type == HubType.START:
+                start = hub
+            if hub.type == HubType.END:
+                end = hub
+        pathfinder = PathFinder(start, end, hubs)
+        print(pathfinder.get_paths())
     except ValueError as e:
         print(
             "[ERROR] - "

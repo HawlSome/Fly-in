@@ -6,14 +6,13 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/24 11:04:55 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/25 10:49:19 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A module that contains the Pathfinder class."""
 from classes import Hub
 # from enums import HubStatus
-import random
 from sys import maxsize
 import heapq
 
@@ -21,19 +20,38 @@ import heapq
 class PathFinder:
     """A classs that represents the pathfinder."""
 
-    def __init__(self) -> None:
+    def __init__(self, origin: Hub, dest: Hub, hubs: list[Hub]) -> None:
         """Initialize the instance of this class."""
-        self.__single_path: dict[Hub, tuple[int, int]] = {}
-        self.__multiple_path: list[tuple[list[Hub], int]] = []
+        self.__origin: Hub = origin
+        self.__dest = dest
+        self.__hubs = hubs
+        self.__multiple_path: list[dict[int, list[Hub]]] = []
+        self.__dijkstra(
+            origin=self.__origin, dest=self.__dest, hubs=self.__hubs
+        )
 
-    def __get_optimal_choice(
-        self, choices_heap: dict[Hub, tuple[int, int]]
-    ) -> dict[Hub, tuple[int, int]]:
-        return choices_heap
+    def __path(
+        self, hub_costs: dict[Hub, tuple[int, int]],
+        origin: Hub, dest: Hub
+    ) -> list[Hub]:
+        path: list[Hub] = []
+        hub: Hub = dest
+        path.append(hub)
+        while hub_costs:
+            path.insert(0, hub)
+            actual_cost, _ = hub_costs.pop(hub)
+            prev_hub = [
+                prev for prev, _ in hub.prev_hub
+                if actual_cost - hub.move_cost == hub_costs[prev][0]
+            ]
+            if not prev_hub:
+                break
+            hub = prev_hub[0]
+        return path
 
     def __dijkstra(
         self, *, hubs: list[Hub], origin: Hub, dest: Hub,
-        ignore: Hub | None
+        ignore: Hub | None = None
     ) -> None:
         minsize = -maxsize
         hub_cost = {hub: (maxsize, minsize) for hub in hubs}
@@ -41,37 +59,32 @@ class PathFinder:
         hub_to_visit = [(origin, 0, int(origin.priority))]
         while hub_to_visit:
             hub, cost, priority = heapq.heappop(hub_to_visit)
+            if (cost, priority) != hub_cost[hub]:
+                continue
+            if hub == dest:
+                break
             for nxt in hub.next_hub:
                 hub, _ = nxt
                 if hub == ignore:
                     continue
-                if (
-                    hub_cost[hub][0] > cost + hub.move_cost and
-                    hub_cost[hub][1] < priority + int(hub.priority)
-                ):
-                    hub_cost[hub] = (
-                        cost + hub.move_cost, priority + int(hub.priority)
-                    )
-                heapq.heappush(hub_to_visit, (hub,) + hub_cost[hub])
-        pass
+                new_cost = cost + hub.move_cost
+                new_priority = priority + int(hub.priority)
+                if (new_cost, -new_priority) < (cost, -priority):
+                    hub_cost[hub] = (new_cost, new_priority)
+                    heapq.heappush(hub_to_visit, (hub,) + hub_cost[hub])
+        dest_cost, _ = hub_cost[dest]
+        if dest_cost == maxsize:
+            raise ValueError(
+                f"The graph doesnt end with the end_hub '{dest.name}'."
+            )
+            path = self.__path(hub_cost, origin, dest)
+        self.__multiple_path.append({hub_cost[dest]: path})
 
     def __yens(
         self, *, hubs: list[Hub], origin: Hub, dest: Hub, nb_drones: int
     ) -> None:
         pass
 
-    def get_path(
-        self, *, hubs: list[Hub], origin: Hub, dest: Hub
-    ) -> tuple[list[Hub], int]:
-        """Return the best path and its total cost."""
-        ignore: Hub | None = None
-        if self.__multiple_path:
-            path = random.choice(self.__multiple_path)[0]
-            ignore = random.choice(path[1:])
-        self.__dijkstra(hubs=hubs, origin=origin, dest=dest, ignore=ignore)
-        path = list(self.__single_path.keys())
-        total_cost: int = 0
-        for hub, cost_and_priority in self.__single_path.items():
-            cost, priority = cost_and_priority
-            total_cost += cost
-        return (path, total_cost)
+    def get_paths(self) -> list[list[dict[int, list[Hub]]]]:
+        """Return the paths found."""
+        return self.__multiple_path
