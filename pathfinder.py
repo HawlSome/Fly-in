@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/25 12:33:38 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/25 12:40:32 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -53,7 +53,7 @@ class PathFinder:
         ignore: Hub | None = None
     ) -> None:
         minsize = -maxsize
-        hub_cost = {hub.name: (maxsize, minsize) for hub in hubs.values()}
+        hub_cost = {hub: (maxsize, minsize) for hub in hubs}
         hub_cost[origin.name] = (0, int(origin.priority))
         hub_to_visit = [(origin, 0, int(origin.priority))]
         while hub_to_visit:
