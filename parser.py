@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/23 22:27:49 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/25 12:32:24 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -131,14 +131,15 @@ class MapDict:
                             f"The hub named '{name}' "
                             "has already been defined."
                         )
-                    if h_type in ("start_hub", "end_hub") and h_type in types:
+                    if h_type in types:
                         raise ValueError(
                             f"\n[line] {line}\n"
                             f"'{h_type}' has already been defined.\n"
                             f"There can only be one'{h_type}'."
                         )
                     names.append(name)
-                    types.append(h_type)
+                    if h_type in ("start_hub", "end_hub"):
+                        types.append(h_type)
                 elif "connection" in line:
                     connection = self.__get_connection(line)
                     self.__parsed_map.append(connection)
@@ -146,6 +147,10 @@ class MapDict:
                     raise ValueError(
                         f"The line '{line}' contains invalid value."
                     )
+            if len(types) != 2:
+                raise ValueError(
+                    "There must be one start_hub and one end_hub."
+                )
 
     def parse_map_dict(self) -> list[dict[str, Any]]:
         """Return the list of dictionary representation of the mapped file."""
@@ -159,7 +164,7 @@ class MainParser:
         """Initialize the instance of the actual class."""
         self.__map_dict = MapDict().parse_map_dict()
         self.__nb_drones: int
-        self.__hubs: list[Hub] = []
+        self.__hubs: dict[str, Hub] = {}
         self.__drones: list[Drone] = []
         self.__store_dicts()
         self.__init_drones()
@@ -190,13 +195,13 @@ class MainParser:
             hub["metadata"]
         )
         hub["type"] = HubType(hub["type"])
-        self.__hubs.append(
-            Hub.model_validate(hub)
+        self.__hubs.update(
+            {hub["name"]: Hub.model_validate(hub)}
         )
 
     def __connect_hubs(self, connection: dict[str, Any]) -> None:
         from classes import ConnectionMetadata
-        hubs = {hub.name: hub for hub in self.__hubs}
+        hubs = self.__hubs
         hub_a, hub_b, metadata = connection.values()
         stored_hub_a: Hub | None = hubs.get(hub_a)
         stored_hub_b: Hub | None = hubs.get(hub_b)
@@ -223,7 +228,7 @@ class MainParser:
         stored_hub_b.prev_hub.append(link_b_a)
 
     def __get_start_hub(self) -> Hub:
-        hubs = self.__hubs
+        hubs = self.__hubs.values()
         start_hub: Hub
         for hub in hubs:
             if hub.type == HubType.START:
@@ -237,6 +242,6 @@ class MainParser:
             drone.move_to_hub(origin=None, dest=start_hub)
             self.__drones.append(drone)
 
-    def parse(self) -> tuple[list[Drone], list[Hub]]:
+    def parse(self) -> tuple[list[Drone], dict[str, Hub]]:
         """Return the list of initialized drones and Hubs."""
         return (self.__drones, self.__hubs)

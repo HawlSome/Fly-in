@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/23 22:19:40 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/25 12:17:12 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -62,6 +62,22 @@ class Hub(BaseModel):
             ZoneType.RESTRICTED: 2
         }[zone]
         return self
+
+    @model_validator(mode="after")
+    def validate_cost_type(self) -> "Hub":
+        """Validate the the type of the zone with the type of the Hub."""
+        if self.type == HubType.END and not self.move_cost:
+            raise ValueError(
+                f"End hub '{self.name}' can't be set as a 'BLOCKED' zone"
+            )
+        return self
+
+    def __lt__(self, other: "Hub") -> bool:
+        """Decide which hub is greater each other."""
+        if int(self.priority) < int(other.priority):
+            return int(self.priority) < int(other.priority)
+        else:
+            return self.name < other.name
 
     @property
     def priority(self) -> bool:

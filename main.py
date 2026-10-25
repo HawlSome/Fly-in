@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/10/25 10:51:05 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/25 11:03:57 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -24,7 +24,7 @@ def main() -> None:
         drones, hubs = MainParser().parse()
         start: Hub
         end: Hub
-        for hub in hubs:
+        for hub in hubs.values():
             if hub.type == HubType.START:
                 start = hub
             if hub.type == HubType.END:
