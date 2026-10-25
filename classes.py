@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/25 12:17:12 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/25 12:47:12 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -73,7 +73,7 @@ class Hub(BaseModel):
         return self
 
     def __lt__(self, other: "Hub") -> bool:
-        """Decide which hub is greater each other."""
+        """Decide which hub is greater for heapq."""
         if int(self.priority) < int(other.priority):
             return int(self.priority) < int(other.priority)
         else:
