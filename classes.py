@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/25 12:47:53 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/25 13:49:58 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -46,6 +46,8 @@ class Hub(BaseModel):
     is_end: bool = Field(default=False)
     prev_hub: list[tuple["Hub", int]] = Field(default=[])
     next_hub: list[tuple["Hub", int]] = Field(default=[])
+    # to be converted into neighbor[bidirectional] in both the neighbor and
+    # the actual hub : connection: a-b => a.neighbor = b b.neighnor = a
     metadata: HubMetadata = Field(...)
     drones: list["Drone"] = Field(default=[])
     status: HubStatus = Field(default=HubStatus.FREE)
