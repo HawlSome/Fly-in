@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/25 12:32:24 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/27 12:42:19 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -209,23 +209,15 @@ class MainParser:
             raise ValueError("A Hub Connection Error has happened.")
         link_metadata = ConnectionMetadata.model_validate(metadata)
         link_capacity = link_metadata.max_link_capacity
-        link_a_b = (stored_hub_b, link_capacity)
-        link_b_a = (stored_hub_a, link_capacity)
         if (
-            (
-                link_a_b in stored_hub_a.next_hub
-                or link_a_b in stored_hub_b.prev_hub
-            ) or
-            (
-                link_b_a in stored_hub_b.next_hub
-                or link_b_a in stored_hub_a.prev_hub
-            )
+            stored_hub_b in stored_hub_a.neighnor or
+            stored_hub_a in stored_hub_b.neighnor
         ):
             raise ValueError(
                 f"The Hub Connection '{hub_a} - {hub_b}' already exists."
             )
-        stored_hub_a.next_hub.append(link_a_b)
-        stored_hub_b.prev_hub.append(link_b_a)
+        stored_hub_a.neighnor.append((stored_hub_b, link_capacity))
+        stored_hub_b.neighnor.append((stored_hub_a, link_capacity))
 
     def __get_start_hub(self) -> Hub:
         hubs = self.__hubs.values()

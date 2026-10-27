@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/25 13:46:25 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/27 12:48:20 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -56,7 +56,7 @@ class PathFinder:
         hub_relaxation = {hub: (maxsize, minsize) for hub in hubs}
         hub_relaxation[origin.name] = (0, int(origin.priority))
         hub_to_visit = [(origin, 0, int(origin.priority))]
-        if not origin.next_hub:
+        if not origin.neighnor:
             raise ValueError(
                 f"start_hub '{origin.name}' has no forward link"
             )
@@ -66,18 +66,22 @@ class PathFinder:
                 break
             if (start_cost, start_priority) != hub_relaxation[start.name]:
                 continue
-            for nxt, _ in start.next_hub:
-                nxt_cost, nxt_priority = hub_relaxation[nxt.name]
-                if nxt == ignore or not nxt.move_cost:
+            print(start.name, hub_relaxation[start.name])
+            for nghbr, _ in start.neighnor:
+                nghbr_cost, nghbr_priority = hub_relaxation[nghbr.name]
+                if nghbr == ignore or not nghbr.move_cost:
                     continue
-                if nxt == origin:
+                if nghbr == origin:
                     continue
-                relax_cost = start_cost + nxt.move_cost
-                relax_priority = start_priority + int(nxt.priority)
-                if (relax_cost, -relax_priority) < (nxt_cost, -nxt_priority):
-                    hub_relaxation[nxt.name] = (relax_cost, relax_priority)
+                relax_cost = start_cost + nghbr.move_cost
+                relax_priority = start_priority + int(nghbr.priority)
+                if (
+                    (relax_cost, -relax_priority) <
+                    (nghbr_cost, -nghbr_priority)
+                ):
+                    hub_relaxation[nghbr.name] = (relax_cost, relax_priority)
                     heapq.heappush(
-                        hub_to_visit, (nxt, relax_cost, -relax_priority)
+                        hub_to_visit, (nghbr, relax_cost, -relax_priority)
                     )
         dest_cost, _ = hub_relaxation[dest.name]
         if dest_cost == maxsize:
