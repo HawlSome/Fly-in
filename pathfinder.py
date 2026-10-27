@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/27 12:48:20 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/27 13:20:16 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -39,13 +39,15 @@ class PathFinder:
         while hub_costs:
             path.insert(0, hub.name)
             actual_cost, _ = hub_costs.pop(hub.name)
-            prev_hub = [
-                prev for prev, _ in hub.prev_hub
-                if actual_cost - hub.move_cost == hub_costs[prev.name][0]
-            ]
+            prev_hub: Hub | None = None
+            for prev, _ in hub.neighnor:
+                if prev.name not in hub_costs:
+                    continue
+                if actual_cost - hub.move_cost == hub_costs[prev.name][0]:
+                    prev_hub = prev
             if not prev_hub:
                 break
-            hub = prev_hub[0]
+            hub = prev_hub
         return path
 
     def __dijkstra(
@@ -66,7 +68,6 @@ class PathFinder:
                 break
             if (start_cost, start_priority) != hub_relaxation[start.name]:
                 continue
-            print(start.name, hub_relaxation[start.name])
             for nghbr, _ in start.neighnor:
                 nghbr_cost, nghbr_priority = hub_relaxation[nghbr.name]
                 if nghbr == ignore or not nghbr.move_cost:
