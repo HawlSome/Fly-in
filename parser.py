@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   parser.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/27 12:42:19 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/28 13:10:03 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -209,9 +209,9 @@ class MainParser:
             raise ValueError("A Hub Connection Error has happened.")
         link_metadata = ConnectionMetadata.model_validate(metadata)
         link_capacity = link_metadata.max_link_capacity
-        if (
-            stored_hub_b in stored_hub_a.neighnor or
-            stored_hub_a in stored_hub_b.neighnor
+        if stored_hub_a and stored_hub_a and (
+            stored_hub_b in [hub for hub, _ in stored_hub_a.neighnor] or
+            stored_hub_a in [hub for hub, _ in stored_hub_b.neighnor]
         ):
             raise ValueError(
                 f"The Hub Connection '{hub_a} - {hub_b}' already exists."
