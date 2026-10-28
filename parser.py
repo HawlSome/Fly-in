@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/28 13:10:03 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/28 15:19:59 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -63,7 +63,7 @@ class MapDict:
     def __get_hub(self, line: str) -> dict[str, Any]:
         hub: dict[str, Any] = {}
         pattern = re.compile(
-            r"^(?P<type>hub|start_hub|end_hub):\s{0,}"
+            r"^(?P<type>hub|start_hub|end_hub):\s{1}"
             r"(?P<name>[^\s-]+)\s{1,}"
             r"(?P<x>[+-]?\d+)\s{1,}"
             r"(?P<y>[+-]?\d+)"

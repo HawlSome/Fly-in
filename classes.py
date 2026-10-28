@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   classes.py                                           :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/10/27 12:29:37 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/28 15:21:24 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -44,8 +44,6 @@ class Hub(BaseModel):
     move_cost: int = Field(default=0)
     is_start: bool = Field(default=False)
     is_end: bool = Field(default=False)
-    prev_hub: list[tuple["Hub", int]] = Field(default=[])
-    next_hub: list[tuple["Hub", int]] = Field(default=[])
     neighnor: list[tuple["Hub", int]] = Field(default=[])
     # to be converted into neighbor[bidirectional] in both the neighbor and
     # the actual hub : connection: a-b => a.neighbor = b b.neighnor = a
