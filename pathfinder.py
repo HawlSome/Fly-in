@@ -3,10 +3,10 @@
 #                                                          :::      ::::::::  #
 #   pathfinder.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/27 13:20:16 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/28 14:44:49 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -25,8 +25,8 @@ class PathFinder:
         self.__origin: Hub = origin
         self.__dest = dest
         self.__hubs = hubs
-        self.__multiple_path: list[dict[int, list[str]]] = []
-        self.__dijkstra(
+        self.__multiple_path: dict[int, list[str]] = {}
+        self.__yens(
             origin=self.__origin, dest=self.__dest, hubs=self.__hubs
         )
 
@@ -57,17 +57,17 @@ class PathFinder:
         minsize = -maxsize
         hub_relaxation = {hub: (maxsize, minsize) for hub in hubs}
         hub_relaxation[origin.name] = (0, int(origin.priority))
-        hub_to_visit = [(origin, 0, int(origin.priority))]
+        hub_to_visit = [(0, int(origin.priority), origin)]
         if not origin.neighnor:
             raise ValueError(
                 f"start_hub '{origin.name}' has no forward link"
             )
         while hub_to_visit:
-            start, start_cost, start_priority = heapq.heappop(hub_to_visit)
+            start_cost, start_priority, start = heapq.heappop(hub_to_visit)
             if start == dest:
                 break
-            if (start_cost, start_priority) != hub_relaxation[start.name]:
-                continue
+            # if (start_cost, start_priority) != hub_relaxation[start.name]:
+            #     continue
             for nghbr, _ in start.neighnor:
                 nghbr_cost, nghbr_priority = hub_relaxation[nghbr.name]
                 if nghbr == ignore or not nghbr.move_cost:
@@ -82,19 +82,29 @@ class PathFinder:
                 ):
                     hub_relaxation[nghbr.name] = (relax_cost, relax_priority)
                     heapq.heappush(
-                        hub_to_visit, (nghbr, relax_cost, -relax_priority)
+                        hub_to_visit, (relax_cost, -relax_priority, nghbr)
                     )
         dest_cost, _ = hub_relaxation[dest.name]
         if dest_cost == maxsize:
             return
         path = self.__path(hub_relaxation, origin, dest)
-        self.__multiple_path.append({dest_cost: path})
+        self.__multiple_path[dest_cost] = path
 
     def __yens(
-        self, *, hubs: list[Hub], origin: Hub, dest: Hub, nb_drones: int
+        self, *, hubs: dict[str, Hub], origin: Hub, dest: Hub
     ) -> None:
-        pass
+        self.__dijkstra(hubs=hubs, origin=origin, dest=dest)
+        path_costs: list[int] = list(self.__multiple_path.keys())
+        if not len(path_costs):
+            return
+        first_path = self.__multiple_path[path_costs[0]][1:-1]
+        k = len(first_path)
+        for _ in range(k):
+            to_ignore = hubs[first_path.pop(0)]
+            self.__dijkstra(
+                hubs=hubs, origin=origin, dest=dest, ignore=to_ignore
+            )
 
-    def get_paths(self) -> list[dict[int, list[str]]]:
+    def get_paths(self) -> dict[int, list[str]]:
         """Return the paths found."""
         return self.__multiple_path
