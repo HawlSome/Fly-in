@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/28 14:44:49 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/29 11:59:29 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -40,7 +40,7 @@ class PathFinder:
             path.insert(0, hub.name)
             actual_cost, _ = hub_costs.pop(hub.name)
             prev_hub: Hub | None = None
-            for prev, _ in hub.neighnor:
+            for prev, _ in hub.neighbor:
                 if prev.name not in hub_costs:
                     continue
                 if actual_cost - hub.move_cost == hub_costs[prev.name][0]:
@@ -58,7 +58,7 @@ class PathFinder:
         hub_relaxation = {hub: (maxsize, minsize) for hub in hubs}
         hub_relaxation[origin.name] = (0, int(origin.priority))
         hub_to_visit = [(0, int(origin.priority), origin)]
-        if not origin.neighnor:
+        if not origin.neighbor:
             raise ValueError(
                 f"start_hub '{origin.name}' has no forward link"
             )
@@ -68,7 +68,7 @@ class PathFinder:
                 break
             # if (start_cost, start_priority) != hub_relaxation[start.name]:
             #     continue
-            for nghbr, _ in start.neighnor:
+            for nghbr, _ in start.neighbor:
                 nghbr_cost, nghbr_priority = hub_relaxation[nghbr.name]
                 if nghbr == ignore or not nghbr.move_cost:
                     continue
