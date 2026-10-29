@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/29 11:59:29 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/29 13:03:31 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -25,7 +25,7 @@ class PathFinder:
         self.__origin: Hub = origin
         self.__dest = dest
         self.__hubs = hubs
-        self.__multiple_path: dict[int, list[str]] = {}
+        self.__multiple_path: dict[tuple[str, ...], int] = {}
         self.__yens(
             origin=self.__origin, dest=self.__dest, hubs=self.__hubs
         )
@@ -88,16 +88,19 @@ class PathFinder:
         if dest_cost == maxsize:
             return
         path = self.__path(hub_relaxation, origin, dest)
-        self.__multiple_path[dest_cost] = path
+        self.__multiple_path[tuple(path)] = dest_cost
 
     def __yens(
         self, *, hubs: dict[str, Hub], origin: Hub, dest: Hub
     ) -> None:
         self.__dijkstra(hubs=hubs, origin=origin, dest=dest)
-        path_costs: list[int] = list(self.__multiple_path.keys())
+        path_costs: list[int] = list(self.__multiple_path.values())
         if not len(path_costs):
             return
-        first_path = self.__multiple_path[path_costs[0]][1:-1]
+        first_path = list([
+            path for path, val in self.__multiple_path.items()
+            if val == path_costs[0]
+        ][0])[1:-1]
         k = len(first_path)
         for _ in range(k):
             to_ignore = hubs[first_path.pop(0)]
@@ -105,6 +108,6 @@ class PathFinder:
                 hubs=hubs, origin=origin, dest=dest, ignore=to_ignore
             )
 
-    def get_paths(self) -> dict[int, list[str]]:
+    def get_paths(self) -> dict[tuple[str, ...], int]:
         """Return the paths found."""
         return self.__multiple_path
