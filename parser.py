@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/10/28 15:19:59 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/29 11:59:29 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -210,14 +210,14 @@ class MainParser:
         link_metadata = ConnectionMetadata.model_validate(metadata)
         link_capacity = link_metadata.max_link_capacity
         if stored_hub_a and stored_hub_a and (
-            stored_hub_b in [hub for hub, _ in stored_hub_a.neighnor] or
-            stored_hub_a in [hub for hub, _ in stored_hub_b.neighnor]
+            stored_hub_b in [hub for hub, _ in stored_hub_a.neighbor] or
+            stored_hub_a in [hub for hub, _ in stored_hub_b.neighbor]
         ):
             raise ValueError(
                 f"The Hub Connection '{hub_a} - {hub_b}' already exists."
             )
-        stored_hub_a.neighnor.append((stored_hub_b, link_capacity))
-        stored_hub_b.neighnor.append((stored_hub_a, link_capacity))
+        stored_hub_a.neighbor.append((stored_hub_b, link_capacity))
+        stored_hub_b.neighbor.append((stored_hub_a, link_capacity))
 
     def __get_start_hub(self) -> Hub:
         hubs = self.__hubs.values()
