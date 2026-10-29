@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   main.py                                              :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/10/25 11:03:57 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/29 13:33:09 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -30,7 +30,7 @@ def main() -> None:
             if hub.type == HubType.END:
                 end = hub
         pathfinder = PathFinder(start, end, hubs)
-        print(pathfinder.get_paths())
+        print(pathfinder.get_paths(), len(pathfinder.get_paths()))
     except ValueError as e:
         print(
             "[ERROR] - "

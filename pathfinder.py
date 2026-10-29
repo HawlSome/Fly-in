@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/29 13:03:31 by varandri           ###   ########.fr      #
+#   Updated: 2026/10/29 13:18:33 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -52,7 +52,7 @@ class PathFinder:
 
     def __dijkstra(
         self, *, hubs: dict[str, Hub], origin: Hub, dest: Hub,
-        ignore: Hub | None = None
+        ignore: tuple[Hub, Hub] | None = None
     ) -> None:
         minsize = -maxsize
         hub_relaxation = {hub: (maxsize, minsize) for hub in hubs}
@@ -70,7 +70,9 @@ class PathFinder:
             #     continue
             for nghbr, _ in start.neighbor:
                 nghbr_cost, nghbr_priority = hub_relaxation[nghbr.name]
-                if nghbr == ignore or not nghbr.move_cost:
+                if ignore and start == ignore[0] and nghbr == ignore[1]:
+                    continue
+                if not nghbr.move_cost:
                     continue
                 if nghbr == origin:
                     continue
@@ -101,9 +103,9 @@ class PathFinder:
             path for path, val in self.__multiple_path.items()
             if val == path_costs[0]
         ][0])[1:-1]
-        k = len(first_path)
-        for _ in range(k):
-            to_ignore = hubs[first_path.pop(0)]
+        while len(first_path) > 1:
+            to_ignore = (hubs[first_path[0]], hubs[first_path[1]])
+            first_path = first_path[1:]
             self.__dijkstra(
                 hubs=hubs, origin=origin, dest=dest, ignore=to_ignore
             )
