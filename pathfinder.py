@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/01 14:03:53 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/01 15:44:06 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -25,7 +25,7 @@ class PathFinder:
         """Initialize the instance of this class."""
         self.__dest = dest
         self.__hubs = hubs
-        self.__path: dict[int, list[str]] = {}
+        self.__path: tuple[int, list[str]]
 
     def __retrace_path(
         self, hub_relaxation: dict[str, tuple[int, int]],
@@ -87,9 +87,9 @@ class PathFinder:
         if dest_cost == maxsize:
             return
         path = self.__retrace_path(hub_relaxation, dest)
-        self.__path[dest_cost] = path
+        self.__path = (dest_cost, path)
 
-    def get_paths(self, *, origin: Hub) -> dict[int, list[str]]:
+    def get_path(self, *, origin: Hub) -> tuple[int, list[str]]:
         """Return the paths found."""
         self.__dijkstra(hubs=self.__hubs, origin=origin, dest=self.__dest)
         return self.__path
