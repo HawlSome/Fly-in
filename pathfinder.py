@@ -1,12 +1,13 @@
+#!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   pathfinder.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/10/29 11:59:29 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/01 12:29:07 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -66,8 +67,11 @@ class PathFinder:
             start_cost, start_priority, start = heapq.heappop(hub_to_visit)
             if start == dest:
                 break
-            # if (start_cost, start_priority) != hub_relaxation[start.name]:
-            #     continue
+            if (
+                (start_cost, -start_priority) !=
+                (hub_relaxation[start.name][0], -hub_relaxation[start.name][1])
+            ):
+                continue
             for nghbr, _ in start.neighbor:
                 nghbr_cost, nghbr_priority = hub_relaxation[nghbr.name]
                 if nghbr == ignore or not nghbr.move_cost:
@@ -82,7 +86,7 @@ class PathFinder:
                 ):
                     hub_relaxation[nghbr.name] = (relax_cost, relax_priority)
                     heapq.heappush(
-                        hub_to_visit, (relax_cost, -relax_priority, nghbr)
+                        hub_to_visit, (relax_cost, relax_priority, nghbr)
                     )
         dest_cost, _ = hub_relaxation[dest.name]
         if dest_cost == maxsize:
