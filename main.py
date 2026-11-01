@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   main.py                                              :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/10/25 11:03:57 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/01 14:03:18 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -29,8 +29,8 @@ def main() -> None:
                 start = hub
             if hub.type == HubType.END:
                 end = hub
-        pathfinder = PathFinder(start, end, hubs)
-        print(pathfinder.get_paths())
+        pathfinder = PathFinder(end, hubs)
+        print(pathfinder.get_paths(origin=start))
     except ValueError as e:
         print(
             "[ERROR] - "
