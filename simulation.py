@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   simulation.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/01 17:35:03 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/02 11:40:57 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -20,7 +20,7 @@ import heapq
 
 class Simulator:
     def __init__(self, *, drones: list[Drone], hubs: dict[str, Hub]) -> None:
-        """"Initialize the instance of the actual class."""
+        """Initialize the instance of the actual class."""
         self.__hubs = hubs
         self.__drones = drones
         self.__path = self.__path_finder.get_path(origin=self.__start)
@@ -31,18 +31,20 @@ class Simulator:
     @property
     def __start(self) -> Hub:
         """Return the start of the graph."""
+        start: Hub
         for _, hub in self.__hubs.items():
             if hub.type == HubType.START:
-                return hub
-        return None
+                start = hub
+        return start
 
     @property
     def __end(self) -> Hub:
         """Return the end of the graph."""
+        end: Hub
         for _, hub in self.__hubs.items():
             if hub.type == HubType.END:
-                return hub
-        return None
+                end = hub
+        return end
 
     @property
     def __path_finder(self) -> PathFinder:
@@ -77,6 +79,7 @@ class Simulator:
         hub_track: dict[str, dict[int, int]] = {
             name: {} for name in self.__hubs.keys()
         }
+        link_track: dict[tuple[str, str], dict[int, int]] = {}
         first_drone = self.__drones[0]
         drones = self.__drones[1:]
         self.__move_path(drone=first_drone, hub_track=hub_track)
