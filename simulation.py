@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/02 16:32:10 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/02 16:55:42 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -79,3 +79,9 @@ class Simulator:
     def test(self) -> None:
         self.__simulate()
         print(self.__drone_moves[1])
+        print()
+
+        another_path = self.__path_finder.get_path(
+            origin=self.__hubs['correct_path'], turn=2
+        )
+        print(another_path)

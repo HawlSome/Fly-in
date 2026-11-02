@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/02 16:16:40 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/02 16:43:26 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -23,9 +23,9 @@ def main() -> None:
         simulator = Simulator(drones=drones, hubs=hubs)
         simulator.test()
 
-        print()
-        for hub in hubs.values():
-            print(hub.name, hub.link_track, hub.hub_track)
+        # print()
+        # for hub in hubs.values():
+        #     print(hub.link_track, hub.hub_track)
     except ValueError as e:
         print(
             "[ERROR] - "

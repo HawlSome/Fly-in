@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/02 16:21:06 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/02 16:56:29 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -27,7 +27,7 @@ class PathFinder:
         """Initialize the instance of this class."""
         self.__dest = dest
         self.__hubs = hubs
-        self.__path: tuple[int, list[str]]
+        self.__path: tuple[int, list[str]] = (0, [])
 
     def __retrace_path(
         self, hub_relaxation: dict[str, tuple[int, int]],
@@ -53,27 +53,34 @@ class PathFinder:
         self, *, origin: Hub, dest: Hub,
         relax_cost: int, turn: int, link_capacity: int
     ) -> tuple[Any, ...]:
-        hub_track = dest.hub_track.get(turn + relax_cost)
+        next_turn = relax_cost
+        if next_turn == maxsize:
+            next_turn = 0
+        hub_track = dest.hub_track.get(turn + next_turn)
         link_track: int | None = None
         if not hub_track:
-            dest.hub_track[turn + relax_cost] = 1
+            dest.hub_track[turn + next_turn] = 1
         else:
-            dest.hub_track[turn + relax_cost] += 1
+            dest.hub_track[turn + next_turn] += 1
+        hub_track = dest.hub_track[turn + next_turn]
         if dest.metadata.zone == ZoneType.RESTRICTED:
             link = origin.link_track.get((dest.name, link_capacity))
             if not link:
                 origin.link_track[(dest.name, link_capacity)] = {}
             link_track = origin.link_track[(dest.name, link_capacity)].get(
-                turn + relax_cost
+                turn + next_turn
             )
             if not link_track:
                 origin.link_track[
                     (dest.name, link_capacity)
-                ][turn + relax_cost] = 1
+                ][turn + next_turn] = 1
             else:
                 origin.link_track[
                     (dest.name, link_capacity)
-                ][turn + relax_cost] += 1
+                ][turn + next_turn] += 1
+            link_track = origin.link_track[
+                (dest.name, link_capacity)
+            ][turn + next_turn]
         return hub_track, link_track
 
     def __set_to_original_tracks(
@@ -140,7 +147,10 @@ class PathFinder:
         )
         self.__path = (dest_cost, path)
 
-    def get_path(self, *, origin: Hub) -> tuple[int, list[str]]:
+    def get_path(self, *, origin: Hub, turn: int = 0) -> tuple[int, list[str]]:
         """Return the paths found."""
-        self.__dijkstra(hubs=self.__hubs, origin=origin, dest=self.__dest)
+        self.__dijkstra(
+            hubs=self.__hubs, origin=origin,
+            dest=self.__dest, turn=turn
+        )
         return self.__path
