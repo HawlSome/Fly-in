@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/02 16:16:34 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/02 16:21:06 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -123,7 +123,7 @@ class PathFinder:
                         turn=turn, link_capacity=capacity
                     )
                     if (
-                        (hub_track and hub_track > start.metadata.max_drones)
+                        (hub_track and hub_track > nghbr.metadata.max_drones)
                         or link_track and (link_track > capacity)
                     ):
                         continue

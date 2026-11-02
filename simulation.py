@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/02 15:43:58 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/02 16:32:10 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,7 +15,6 @@
 from classes import Drone, Hub
 from enums import HubType
 from pathfinder import PathFinder
-import heapq
 
 
 class Simulator:
@@ -53,37 +52,28 @@ class Simulator:
         path_finder = PathFinder(hubs=self.__hubs, dest=end)
         return path_finder
 
-    def __move_path(
-        self, drone: Drone,
-        hub_track: dict[str, dict[int, int]]
-    ) -> None:
+    def __move_path(self, drone: Drone) -> None:
         cost, path = self.__path
         hub = self.__hubs[path.pop(0)]
         cost -= hub.move_cost
         turn = 0
         while path:
             hub = self.__hubs[path[0]]
-            track = hub_track[hub.name].get(turn)
+            track = hub.hub_track.get(turn)
             turn += hub.move_cost
             if track is not None and track > hub.metadata.max_drones:
                 pass
             if track:
-                hub_track[hub.name][turn] += turn
+                hub.hub_track[turn] += 1
             else:
-                hub_track[hub.name][turn] = turn
+                hub.hub_track[turn] = 1
             self.__drone_moves[drone.id].append((hub.name, turn))
             path.pop(0)
 
     def __simulate(self) -> None:
         """Simulate the drones fly."""
-        hub_track: dict[str, dict[int, int]] = {
-            name: {} for name in self.__hubs.keys()
-        }
-        link_track: dict[tuple[str, str], dict[int, int]] = {
-        }
         first_drone = self.__drones[0]
-        drones = self.__drones[1:]
-        self.__move_path(drone=first_drone, hub_track=hub_track)
+        self.__move_path(drone=first_drone)
         pass
 
     def test(self) -> None:
