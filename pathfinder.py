@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   pathfinder.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/01 15:44:06 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/02 16:16:34 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -16,6 +16,8 @@ from classes import Hub
 # from enums import HubStatus
 from sys import maxsize
 import heapq
+from enums import ZoneType
+from typing import Any
 
 
 class PathFinder:
@@ -47,13 +49,52 @@ class PathFinder:
             hub = prev_hub
         return path
 
+    def __get_tracks(
+        self, *, origin: Hub, dest: Hub,
+        relax_cost: int, turn: int, link_capacity: int
+    ) -> tuple[Any, ...]:
+        hub_track = dest.hub_track.get(turn + relax_cost)
+        link_track: int | None = None
+        if not hub_track:
+            dest.hub_track[turn + relax_cost] = 1
+        else:
+            dest.hub_track[turn + relax_cost] += 1
+        if dest.metadata.zone == ZoneType.RESTRICTED:
+            link = origin.link_track.get((dest.name, link_capacity))
+            if not link:
+                origin.link_track[(dest.name, link_capacity)] = {}
+            link_track = origin.link_track[(dest.name, link_capacity)].get(
+                turn + relax_cost
+            )
+            if not link_track:
+                origin.link_track[
+                    (dest.name, link_capacity)
+                ][turn + relax_cost] = 1
+            else:
+                origin.link_track[
+                    (dest.name, link_capacity)
+                ][turn + relax_cost] += 1
+        return hub_track, link_track
+
+    def __set_to_original_tracks(
+        self, *, hubs: dict[str, Hub], original_tracks: dict[str, Any]
+    ) -> None:
+        for name, hub in hubs.items():
+            hub_track, link_track = original_tracks[name]
+            hub.hub_track = hub_track
+            hub.link_track = link_track
+
     def __dijkstra(
-        self, *, hubs: dict[str, Hub], origin: Hub, dest: Hub,
+        self, *, hubs: dict[str, Hub], origin: Hub, dest: Hub, turn: int = 0
     ) -> None:
         minsize = -maxsize
-        hub_relaxation = {hub: (maxsize, minsize) for hub in hubs}
+        hub_relaxation = {hub_name: (maxsize, minsize) for hub_name in hubs}
         hub_relaxation[origin.name] = (0, int(origin.priority))
         hub_to_visit = [(0, int(origin.priority), origin)]
+        original_hub_tracks = {
+            name: (hub.hub_track.copy(), hub.link_track.copy())
+            for name, hub in hubs.items()
+        }
         if not origin.neighbor:
             raise ValueError(
                 f"start_hub '{origin.name}' has no forward link"
@@ -67,11 +108,9 @@ class PathFinder:
                 (hub_relaxation[start.name][0], -hub_relaxation[start.name][1])
             ):
                 continue
-            for nghbr, _ in start.neighbor:
+            for nghbr, capacity in start.neighbor:
                 nghbr_cost, nghbr_priority = hub_relaxation[nghbr.name]
-                if not nghbr.move_cost:
-                    continue
-                if nghbr == origin:
+                if not nghbr.move_cost or nghbr == origin:
                     continue
                 relax_cost = start_cost + nghbr.move_cost
                 relax_priority = start_priority + int(nghbr.priority)
@@ -79,6 +118,15 @@ class PathFinder:
                     (relax_cost, -relax_priority) <
                     (nghbr_cost, -nghbr_priority)
                 ):
+                    hub_track, link_track = self.__get_tracks(
+                        origin=start, dest=nghbr, relax_cost=relax_cost,
+                        turn=turn, link_capacity=capacity
+                    )
+                    if (
+                        (hub_track and hub_track > start.metadata.max_drones)
+                        or link_track and (link_track > capacity)
+                    ):
+                        continue
                     hub_relaxation[nghbr.name] = (relax_cost, relax_priority)
                     heapq.heappush(
                         hub_to_visit, (relax_cost, relax_priority, nghbr)
@@ -87,6 +135,9 @@ class PathFinder:
         if dest_cost == maxsize:
             return
         path = self.__retrace_path(hub_relaxation, dest)
+        self.__set_to_original_tracks(
+            hubs=hubs, original_tracks=original_hub_tracks
+        )
         self.__path = (dest_cost, path)
 
     def get_path(self, *, origin: Hub) -> tuple[int, list[str]]:

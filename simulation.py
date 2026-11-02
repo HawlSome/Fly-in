@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/02 11:40:57 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/02 15:43:58 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -79,7 +79,8 @@ class Simulator:
         hub_track: dict[str, dict[int, int]] = {
             name: {} for name in self.__hubs.keys()
         }
-        link_track: dict[tuple[str, str], dict[int, int]] = {}
+        link_track: dict[tuple[str, str], dict[int, int]] = {
+        }
         first_drone = self.__drones[0]
         drones = self.__drones[1:]
         self.__move_path(drone=first_drone, hub_track=hub_track)
@@ -87,4 +88,4 @@ class Simulator:
 
     def test(self) -> None:
         self.__simulate()
-        print(self.__drone_moves)
+        print(self.__drone_moves[1])
