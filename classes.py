@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/02 15:12:17 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/03 12:42:15 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -44,12 +44,12 @@ class Hub(BaseModel):
     move_cost: int = Field(default=0)
     is_start: bool = Field(default=False)
     is_end: bool = Field(default=False)
-    neighbor: list[tuple["Hub", int]] = Field(default=[])
+    neighbor: dict[str, int] = Field(default={})
     metadata: HubMetadata = Field(...)
     drones: list["Drone"] = Field(default=[])
     status: HubStatus = Field(default=HubStatus.FREE)
     hub_track: dict[int, int] = Field(default={})
-    link_track: dict[tuple[str, int], dict[int, int]] = Field(default={})
+    link_track: dict[str, dict[int, int]] = Field(default={})
 
     @model_validator(mode="after")
     def move_cost_setter(self) -> "Hub":

@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/02 16:43:26 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/03 15:12:13 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -25,7 +25,7 @@ def main() -> None:
 
         # print()
         # for hub in hubs.values():
-        #     print(hub.link_track, hub.hub_track)
+        #     print(hub.name, hub.link_track, hub.hub_track)
     except ValueError as e:
         print(
             "[ERROR] - "
