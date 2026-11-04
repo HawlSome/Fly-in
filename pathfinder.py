@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/04 18:01:38 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/04 18:10:05 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -108,7 +108,6 @@ class PathFinder:
         self.__set_to_original_tracks(
             hubs=hubs, original_tracks=original_hub_tracks
         )
-        print(hub_relaxation)
         dest_cost, _ = hub_relaxation[dest.name]
         if dest_cost == maxsize:
             return
