@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   simulation.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/03 17:01:10 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/04 17:41:34 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,6 +17,7 @@ from enums import HubType
 from pathfinder import PathFinder
 from copy import deepcopy
 from typing import Any
+from errors import CapacityError
 
 
 class Simulator:
@@ -67,8 +68,9 @@ class Simulator:
             hub.hub_track = hub_track
             hub.link_track = link_track
 
-    def __move_path(
-        self, drone: Drone, chosen_path: tuple[int, list[str]]
+    def __move_through_path(
+        self, drone: Drone, chosen_path: tuple[int, list[str]],
+        test_mode: bool = False
     ) -> int:
         original_tracks = {
             name: (deepcopy(hub.hub_track), deepcopy(hub.link_track))
@@ -85,37 +87,17 @@ class Simulator:
         i = 1
         while i < len(path):
             past_hub = hub
-            past_turn = turn
+            hub = self.__hubs[path[i]]
+            try:
+                drone.move(origin=past_hub, dest=hub, turn=turn)
+            except CapacityError:
+                status = 0
+                break
             turn += hub.move_cost
             self.__turns[drone.id] = turn
-            hub = self.__hubs[path[i]]
-            track = hub.hub_track.get(turn)
-            if track:
-                hub.hub_track[turn] += 1
-            else:
-                hub.hub_track[turn] = 1
-            track = hub.hub_track.get(turn)
-            if track is not None and track > hub.metadata.max_drones:
-                status = 0
-                break
-            link = past_hub.link_track.get(hub.name)
-            if not link:
-                past_hub.link_track[hub.name] = {}
-            if hub.move_cost == 2:
-                if past_turn:
-                    past_turn -= 1
-            link_track = past_hub.link_track[hub.name].get(past_turn)
-            if not link_track:
-                past_hub.link_track[hub.name][past_turn] = 1
-            else:
-                past_hub.link_track[hub.name][past_turn] += 1
-            link_track = past_hub.link_track[hub.name].get(past_turn)
-            if link_track and link_track > past_hub.neighbor[hub.name]:
-                status = 0
-                break
             self.__drone_moves[drone.id].append((hub.name, turn))
             i += 1
-        if not status:
+        if not status or test_mode:
             self.__set_to_original_track(original_track=original_tracks)
         return status
 
@@ -124,12 +106,13 @@ class Simulator:
         first_drone = self.__drones[0]
         drones = self.__drones[1:]
         path = self.__path
+        print(path)
         if not path[1]:
             raise ValueError("No Path to the exit was found.")
-        if self.__move_path(drone=first_drone, chosen_path=path):
+        if self.__move_through_path(drone=first_drone, chosen_path=path):
             self.__valid_paths.append(path)
         for drone in drones:
-            while not self.__move_path(drone=drone, chosen_path=path):
+            while not self.__move_through_path(drone=drone, chosen_path=path):
                 self.__starts[drone.id] += 1
         pass
 

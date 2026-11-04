@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   pathfinder.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/03 15:12:30 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/04 17:25:13 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A module that contains the Pathfinder class."""
-from classes import Hub
+from classes import Hub, Drone
 # from enums import HubStatus
 from sys import maxsize
 import heapq
 from copy import deepcopy
 from typing import Any
+from errors import CapacityError
 
 
 class PathFinder:
@@ -25,6 +26,7 @@ class PathFinder:
 
     def __init__(self, dest: Hub, hubs: dict[str, Hub]) -> None:
         """Initialize the instance of this class."""
+        self.__dummny_drone = Drone(id=0)
         self.__dest = dest
         self.__hubs = hubs
         self.__path: tuple[int, list[str]] = (0, [])
@@ -49,33 +51,6 @@ class PathFinder:
                 break
             hub = prev_hub
         return path
-
-    def __get_tracks(
-        self, *, origin: Hub, dest: Hub,
-        relax_cost: int, turn: int
-    ) -> tuple[Any, ...]:
-        turn_to_take = relax_cost
-        real_turn = turn + turn_to_take
-        hub_track = dest.hub_track.get(real_turn)
-        link_track: int | None = None
-        if not hub_track:
-            dest.hub_track[real_turn] = 1
-        else:
-            dest.hub_track[real_turn] += 1
-        hub_track = dest.hub_track[turn + turn_to_take]
-        link = origin.link_track.get(dest.name)
-        real_turn -= 1
-        if not link:
-            origin.link_track[dest.name] = {}
-        link_track = origin.link_track[dest.name].get(
-            real_turn
-        )
-        if not link_track:
-            origin.link_track[dest.name][real_turn] = 1
-        else:
-            origin.link_track[dest.name][real_turn] += 1
-        link_track = origin.link_track[dest.name][real_turn]
-        return hub_track, link_track
 
     def __set_to_original_tracks(
         self, *, hubs: dict[str, Hub], original_tracks: dict[str, Any]
@@ -109,7 +84,7 @@ class PathFinder:
                 (hub_relaxation[start.name][0], -hub_relaxation[start.name][1])
             ):
                 continue
-            for name, capacity in start.neighbor.items():
+            for name in start.neighbor:
                 nghbr = hubs[name]
                 nghbr_cost, nghbr_priority = hub_relaxation[nghbr.name]
                 if not nghbr.move_cost or nghbr == origin:
@@ -120,14 +95,12 @@ class PathFinder:
                     (relax_cost, -relax_priority) <
                     (nghbr_cost, -nghbr_priority)
                 ):
-                    hub_track, link_track = self.__get_tracks(
-                        origin=start, dest=nghbr, relax_cost=relax_cost,
-                        turn=turn
-                    )
-                    if (
-                        (hub_track and hub_track > nghbr.metadata.max_drones)
-                        or link_track and (link_track > capacity)
-                    ):
+                    actual_turn = turn + start_cost
+                    try:
+                        self.__dummny_drone.move(
+                            origin=start, dest=nghbr, turn=actual_turn
+                        )
+                    except CapacityError:
                         continue
                     hub_relaxation[nghbr.name] = (relax_cost, relax_priority)
                     heapq.heappush(

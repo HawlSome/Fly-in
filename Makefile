@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: varandri <varandri@student.42.fr>          +#+  +:+       +#+         #
+#    By: varandri <varandri@student.42antananari    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/15 17:27:32 by varandri          #+#    #+#              #
-#    Updated: 2026/11/03 17:03:28 by varandri         ###   ########.fr        #
+#    Updated: 2026/11/04 17:45:21 by varandri         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,7 +14,7 @@ FLAKE8 = .venv/bin/flake8
 MYPY = .venv/bin/mypy
 
 run: install
-	@uv run python3 main.py maps/hard/01*.txt
+	@uv run python3 main.py maps/medium/02*.txt
 
 install:
 	@uv sync
