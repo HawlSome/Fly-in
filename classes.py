@@ -7,12 +7,12 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/04 17:44:14 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/04 17:55:59 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A Module containing every classes used in the project."""
-from enums import ZoneType, DroneState, HubType, HubStatus
+from enums import ZoneType, HubType
 from pydantic import (
     BaseModel, Field, model_validator, ConfigDict, field_serializer
 )
@@ -42,12 +42,8 @@ class Hub(BaseModel):
     x: int = Field(...)
     y: int = Field(...)
     move_cost: int = Field(default=0)
-    is_start: bool = Field(default=False)
-    is_end: bool = Field(default=False)
     neighbor: dict[str, int] = Field(default={})
     metadata: HubMetadata = Field(...)
-    drones: list["Drone"] = Field(default=[])
-    status: HubStatus = Field(default=HubStatus.FREE)
     hub_track: dict[int, int] = Field(default={})
     link_track: dict[str, dict[int, int]] = Field(default={})
 
@@ -104,30 +100,11 @@ class Hub(BaseModel):
             for hub, capacity in connections
         ]
 
-    def store_drone(self, drone: "Drone") -> None:
-        """Store a drone to the actual hub."""
-        hub_type = self.type
-        max_drones = self.metadata.max_drones
-        if hub_type == HubType.HUB and len(self.drones) >= max_drones:
-            self.status = HubStatus.OCCUPIED
-            return
-        self.drones.append(drone)
-
-    def remove_drone(self, drone: "Drone") -> None:
-        """Remove a drone to the actual hub."""
-        if drone in self.drones:
-            drone_idx = self.drones.index(drone)
-            self.drones.pop(drone_idx)
-        if self.status == HubStatus.OCCUPIED:
-            self.status = HubStatus.FREE
-
 
 class Drone(BaseModel):
     """A class representing the MetaData of an Hub."""
 
     id: int = Field(...)
-    state: DroneState = Field(default=DroneState.STOP)
-    actual_hub: Hub | None = Field(default=None)
 
     def move(self, *, origin: Hub, dest: Hub, turn: int) -> None:
         """Move the actual drone from origin hub to a destinated hub"""
@@ -156,17 +133,3 @@ class Drone(BaseModel):
                 f"The hub '{dest.name}' has already max dones."
             )
         dest.hub_track[turn_to_dest] += 1
-
-    def move_to_hub(self, *, origin: Hub | None, dest: Hub) -> None:
-        """Move a drone from an origin hub to a destinated Hub."""
-        if origin:
-            origin.remove_drone(self)
-        dest.store_drone(self)
-        self.actual_hub = dest
-
-    @field_serializer("actual_hub")
-    def serialize_connections(self, actual_hub: Hub | None) -> str:
-        """Serialize the actual model for the model_dump()."""
-        if actual_hub:
-            return actual_hub.name
-        return ""

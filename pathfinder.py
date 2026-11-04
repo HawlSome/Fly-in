@@ -7,13 +7,12 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/04 17:25:13 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/04 18:01:38 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A module that contains the Pathfinder class."""
 from classes import Hub, Drone
-# from enums import HubStatus
 from sys import maxsize
 import heapq
 from copy import deepcopy
@@ -80,7 +79,7 @@ class PathFinder:
             if start == dest:
                 break
             if (
-                (start_cost, -start_priority) !=
+                (start_cost, start_priority) >
                 (hub_relaxation[start.name][0], -hub_relaxation[start.name][1])
             ):
                 continue
@@ -90,7 +89,7 @@ class PathFinder:
                 if not nghbr.move_cost or nghbr == origin:
                     continue
                 relax_cost = start_cost + nghbr.move_cost
-                relax_priority = start_priority + int(nghbr.priority)
+                relax_priority = -start_priority + int(nghbr.priority)
                 if (
                     (relax_cost, -relax_priority) <
                     (nghbr_cost, -nghbr_priority)
@@ -104,11 +103,12 @@ class PathFinder:
                         continue
                     hub_relaxation[nghbr.name] = (relax_cost, relax_priority)
                     heapq.heappush(
-                        hub_to_visit, (relax_cost, relax_priority, nghbr)
+                        hub_to_visit, (relax_cost, -relax_priority, nghbr)
                     )
         self.__set_to_original_tracks(
             hubs=hubs, original_tracks=original_hub_tracks
         )
+        print(hub_relaxation)
         dest_cost, _ = hub_relaxation[dest.name]
         if dest_cost == maxsize:
             return

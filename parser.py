@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   parser.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/03 11:12:00 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/04 17:52:30 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -186,7 +186,7 @@ class MainParser:
                 self.__connect_hubs(dct)
 
     def __store_hubs(self, hub: dict[str, Any]) -> None:
-        from enums import HubType, ZoneType
+        from enums import ZoneType
         if hub["metadata"].get("zone"):
             hub["metadata"]["zone"] = (
                 ZoneType(hub["metadata"]["zone"])
@@ -219,19 +219,9 @@ class MainParser:
         stored_hub_a.neighbor[stored_hub_b.name] = link_capacity
         stored_hub_b.neighbor[stored_hub_a.name] = link_capacity
 
-    def __get_start_hub(self) -> Hub:
-        hubs = self.__hubs.values()
-        start_hub: Hub
-        for hub in hubs:
-            if hub.type == HubType.START:
-                start_hub = hub
-        return start_hub
-
     def __init_drones(self) -> None:
-        start_hub = self.__get_start_hub()
         for i in range(self.__nb_drones):
             drone = Drone(id=i + 1)
-            drone.move_to_hub(origin=None, dest=start_hub)
             self.__drones.append(drone)
 
     def parse(self) -> tuple[list[Drone], dict[str, Hub]]:
