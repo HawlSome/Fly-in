@@ -6,7 +6,7 @@
 #    By: varandri <varandri@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/15 17:27:32 by varandri          #+#    #+#              #
-#    Updated: 2026/11/05 15:24:04 by varandri         ###   ########.fr        #
+#    Updated: 2026/11/05 15:56:21 by varandri         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,7 +14,7 @@ FLAKE8 = .venv/bin/flake8
 MYPY = .venv/bin/mypy
 
 run: install
-	@uv run python3 main.py maps/easy/01*.txt
+	@uv run python3 main.py maps/medium/03*.txt
 
 install:
 	@uv sync

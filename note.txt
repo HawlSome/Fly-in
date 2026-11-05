@@ -1,1 +1,3 @@
-(((drone * 2) - 2)n_log_n + n_log_n)
+(((drone * 2) - 2)n_log_n + n_log_n) complextity
+cause for one drone there is 2 search at max which is drone * 2 but the first drone only do one search do -2
+and a search cost nlogn so ((drone * 2) - 2)n_log_n and the + n_log_n is for the first search of the first drone
