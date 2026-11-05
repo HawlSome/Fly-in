@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/05 14:00:38 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/05 14:05:17 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -113,23 +113,11 @@ class Simulator:
             self.__valid_paths.append((self.__starts[first_drone.id], ) + path)
         for drone in drones:
             status = 0
-            # existing_path = self.__valid_paths[:]
             while not status:
-                # while existing_path:
-                #     start, cost, hub_path = existing_path.pop(0)
-                #     path = (cost, hub_path)
-                #     start_save = self.__starts[drone.id]
-                #     self.__starts[drone.id] = start
-                #     status = self.__move_through_path(
-                #         drone=drone, chosen_path=path, check_path=True
-                #     )
-                #     if status:
-                #         break
-                #     self.__starts[drone.id] = start_save
-                self.__starts[drone.id] += 1
                 path = self.__path_finder.get_path(
                     origin=self.__start, turn=self.__starts[drone.id]
                 )
+                self.__starts[drone.id] += 1
                 if not path[0]:
                     continue
                 status = self.__move_through_path(
