@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: varandri <varandri@student.42antananari    +#+  +:+       +#+         #
+#    By: varandri <varandri@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/15 17:27:32 by varandri          #+#    #+#              #
-#    Updated: 2026/11/04 18:11:41 by varandri         ###   ########.fr        #
+#    Updated: 2026/11/05 13:59:51 by varandri         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 

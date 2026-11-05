@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   simulation.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/04 17:41:34 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/05 14:00:38 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -30,7 +30,7 @@ class Simulator:
         self.__turns = {drone.id: 0 for drone in self.__drones}
         self.__starts = {drone.id: 0 for drone in self.__drones}
         self.__path = self.__path_finder.get_path(origin=self.__start)
-        self.__valid_paths: list[tuple[int, list[str]]] = []
+        self.__valid_paths: list[tuple[int, int, list[str]]] = []
         self.__drone_moves: dict[int, list[tuple[str, int]]] = {
             drone.id: [] for drone in self.__drones
         }
@@ -70,7 +70,7 @@ class Simulator:
 
     def __move_through_path(
         self, drone: Drone, chosen_path: tuple[int, list[str]],
-        test_mode: bool = False
+        check_path: bool = False
     ) -> int:
         original_tracks = {
             name: (deepcopy(hub.hub_track), deepcopy(hub.link_track))
@@ -97,7 +97,8 @@ class Simulator:
             self.__turns[drone.id] = turn
             self.__drone_moves[drone.id].append((hub.name, turn))
             i += 1
-        if not status or test_mode:
+        if not status or check_path:
+            self.__turns[drone.id] = 0
             self.__set_to_original_track(original_track=original_tracks)
         return status
 
@@ -106,23 +107,57 @@ class Simulator:
         first_drone = self.__drones[0]
         drones = self.__drones[1:]
         path = self.__path
-        print(path)
         if not path[1]:
             raise ValueError("No Path to the exit was found.")
         if self.__move_through_path(drone=first_drone, chosen_path=path):
-            self.__valid_paths.append(path)
+            self.__valid_paths.append((self.__starts[first_drone.id], ) + path)
         for drone in drones:
-            while not self.__move_through_path(drone=drone, chosen_path=path):
+            status = 0
+            # existing_path = self.__valid_paths[:]
+            while not status:
+                # while existing_path:
+                #     start, cost, hub_path = existing_path.pop(0)
+                #     path = (cost, hub_path)
+                #     start_save = self.__starts[drone.id]
+                #     self.__starts[drone.id] = start
+                #     status = self.__move_through_path(
+                #         drone=drone, chosen_path=path, check_path=True
+                #     )
+                #     if status:
+                #         break
+                #     self.__starts[drone.id] = start_save
                 self.__starts[drone.id] += 1
-        pass
+                path = self.__path_finder.get_path(
+                    origin=self.__start, turn=self.__starts[drone.id]
+                )
+                if not path[0]:
+                    continue
+                status = self.__move_through_path(
+                    drone=drone, chosen_path=path, check_path=True
+                )
+            status = self.__move_through_path(drone=drone, chosen_path=path)
+            if (
+                ((self.__starts[first_drone.id], ) + path)
+                not in self.__valid_paths
+            ):
+                self.__valid_paths.append(
+                    (self.__starts[first_drone.id], ) + path
+                )
 
     def test(self) -> None:
         """Test the simulation."""
+        # print(self.__drone_moves)
         self.__simulate()
-        # print(self.__drone_moves[1])
-        print()
-        # print(self.__drone_moves[2])
+        # print(self.__path)
+        # print()
+        # print(self.__starts)
+        # print()
+        # print(self.__drone_moves)
+        # print()
+        # # print(self.__drone_moves[2])
         print(self.__turns)
+        print()
+        # print(self.__valid_paths)
         # another_path = self.__path_finder.get_path(
         #     origin=self.__hubs['conv_restricted7'], turn=7
         # )

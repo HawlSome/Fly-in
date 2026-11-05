@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   classes.py                                           :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/04 17:55:59 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/05 11:01:58 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -107,7 +107,7 @@ class Drone(BaseModel):
     id: int = Field(...)
 
     def move(self, *, origin: Hub, dest: Hub, turn: int) -> None:
-        """Move the actual drone from origin hub to a destinated hub"""
+        """Move the actual drone from origin hub to a destinated hub."""
         from errors import CapacityError
         turn_to_dest = turn + dest.move_cost
         link = origin.link_track.get(dest.name)
@@ -116,7 +116,7 @@ class Drone(BaseModel):
             origin.link_track[dest.name] = {}
         if not dest_hub_track:
             dest.hub_track[turn_to_dest] = 0
-        for i in range(turn + 1, turn_to_dest + 1):
+        for i in range(turn, turn_to_dest):
             link_track = origin.link_track[dest.name].get(i)
             if not link_track:
                 origin.link_track[dest.name][i] = 0
