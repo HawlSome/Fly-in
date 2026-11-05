@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/05 14:28:57 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/05 15:51:00 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,7 +17,7 @@ from enums import HubType
 from pathfinder import PathFinder
 from copy import deepcopy
 from typing import Any
-from errors import CapacityError
+from errors import CapacityError, PathError
 
 
 class Simulator:
@@ -29,14 +29,14 @@ class Simulator:
         self.__drones = drones
         self.__turns = {drone.id: 0 for drone in self.__drones}
         self.__starts = {drone.id: 0 for drone in self.__drones}
-        self.__path = self.__path_finder.get_path(origin=self.__start)
+        self.__path = self.__path_finder.get_path(origin=self.__graph_start)
         self.__valid_paths: list[tuple[int, int, list[str]]] = []
         self.__drone_moves: dict[int, list[tuple[str, int]]] = {
             drone.id: [] for drone in self.__drones
         }
 
     @property
-    def __start(self) -> Hub:
+    def __graph_start(self) -> Hub:
         """Return the start of the graph."""
         start: Hub
         for _, hub in self.__hubs.items():
@@ -108,29 +108,19 @@ class Simulator:
         drones = self.__drones[1:]
         path = self.__path
         if not path[1]:
-            raise ValueError("No Path to the exit was found.")
+            raise PathError(
+                f"No Path leads to the end '{self.__end.name}'."
+            )
         if self.__move_through_path(drone=first_drone, chosen_path=path):
             self.__valid_paths.append((self.__starts[first_drone.id], ) + path)
         for drone in drones:
             status = self.__move_through_path(
                 drone=drone, chosen_path=path, check_path=True
             )
-            # existing_path = self.__valid_paths[:]
             while not status:
-                # while existing_path:
-                #     start, cost, hub_path = existing_path.pop(0)
-                #     path = (cost, hub_path)
-                #     start_save = self.__starts[drone.id]
-                #     self.__starts[drone.id] = start
-                #     status = self.__move_through_path(
-                #         drone=drone, chosen_path=path, check_path=True
-                #     )
-                #     if status:
-                #         break
-                #     self.__starts[drone.id] = start_save
                 self.__starts[drone.id] += 1
                 path = self.__path_finder.get_path(
-                    origin=self.__start, turn=self.__starts[drone.id]
+                    origin=self.__graph_start, turn=self.__starts[drone.id]
                 )
                 if not path[0]:
                     continue
@@ -150,8 +140,11 @@ class Simulator:
         """Test the simulation."""
         # print(self.__drone_moves)
         self.__simulate()
-        # print(self.__path)
-        # print()
+        print(self.__path)
+        print()
+        for move in self.__drone_moves.values():
+            print(move)
+            print()
         # print(self.__starts)
         # print()
         # print(self.__drone_moves)

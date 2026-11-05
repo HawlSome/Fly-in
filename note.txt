@@ -1,0 +1,1 @@
+(((drone * 2) - 2)n_log_n + n_log_n)
