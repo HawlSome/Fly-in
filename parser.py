@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   parser.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/04 17:52:30 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/07 21:57:58 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A Module containing all the Parser Classes for the project."""
-from sys import argv
+from map_selector import MapSelector
 from pathlib import Path
 from typing import Any
 from classes import Hub, HubMetadata, Drone
@@ -26,7 +26,7 @@ class MapDict:
 
     def __init__(self) -> None:
         """Initialize the FileParser Class."""
-        _, maps = argv
+        maps = MapSelector().select_map()
         self.__map = maps
         self.__parsed_map: list[dict[str, Any]] = []
         self.__parse_file()

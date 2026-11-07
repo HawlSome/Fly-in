@@ -7,13 +7,14 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/05 13:37:48 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/07 21:58:23 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """The main entry of the program."""
 from parser import MainParser
 from simulation import Simulator
+# from visual import Visualizer
 
 
 def main() -> None:
@@ -21,6 +22,7 @@ def main() -> None:
     try:
         drones, hubs = MainParser().parse()
         simulator = Simulator(drones=drones, hubs=hubs)
+        print(map)
         simulator.test()
 
         print()
