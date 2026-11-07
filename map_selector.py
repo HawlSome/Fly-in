@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/07 17:53:00 by varandri            #+#    #+#            #
-#   Updated: 2026/11/07 22:11:31 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/07 22:21:37 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -71,7 +71,7 @@ class MapSelector:
                 for mp in self.__maps[level_choice]
             }
             map_select = inquirer.select(
-                message=f"Select a {level_choice} map",
+                message="Select a map",
                 qmark="=>",
                 amark="=>",
                 choices=list(map_choices.keys()) + ["back", "exit"],
