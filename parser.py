@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/07 21:57:58 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/07 22:46:04 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -108,7 +108,7 @@ class MapDict:
                 line = self.__trim_comments(line).lower()
                 if not line.strip():
                     continue
-                if "nb_drones" in line:
+                if "nb_drones:" in line:
                     drones_number = self.__get_drone_numbers(line)
                     self.__parsed_map.append(drones_number)
                     nb_drones.append(drones_number)
@@ -119,7 +119,7 @@ class MapDict:
                         )
                 elif any(
                     hub_type in line
-                    for hub_type in ("start_hub", "end_hub", "hub")
+                    for hub_type in ("start_hub:", "end_hub:", "hub:")
                 ):
                     hub = self.__get_hub(line)
                     self.__parsed_map.append(hub)
@@ -140,7 +140,7 @@ class MapDict:
                     names.append(name)
                     if h_type in ("start_hub", "end_hub"):
                         types.append(h_type)
-                elif "connection" in line:
+                elif "connection:" in line:
                     connection = self.__get_connection(line)
                     self.__parsed_map.append(connection)
                 else:
