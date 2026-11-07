@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   simulation.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/05 23:19:56 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/07 23:18:59 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -95,6 +95,10 @@ class Simulator:
                 break
             turn += hub.move_cost
             self.__turns[drone.id] = turn
+            if hub.move_cost == 2:
+                self.__drone_moves[drone.id].append(
+                    ((f"{past_hub.name}-{hub.name}"), turn - 1)
+                )
             self.__drone_moves[drone.id].append((hub.name, turn))
             i += 1
         if not status or check_mode:
@@ -136,24 +140,39 @@ class Simulator:
                     (self.__starts[first_drone.id], ) + path
                 )
 
-    def test(self) -> None:
-        """Test the simulation."""
-        # print(self.__drone_moves)
+    def run_simulation(self) -> None:
+        """Run the simulation of the drones."""
+        turn_track: dict[int, Any] = {}
         self.__simulate()
-        print(self.__path)
-        print()
-        for move in self.__drone_moves.values():
-            print(move)
+        for drone, moves in self.__drone_moves.items():
+            for hub, turn in moves:
+                if not turn_track.get(turn):
+                    turn_track[turn] = {}
+                turn_track[turn][hub] = drone
+        for turn in turn_track:
+            print(f"Turn {turn}: ", end="")
+            for track, drone in turn_track[turn].items():
+                print(f"D{drone}-{track}", end=" ")
             print()
-        # print(self.__starts)
-        # print()
-        # print(self.__drone_moves)
-        # print()
-        # # print(self.__drone_moves[2])
-        print(self.__turns)
-        print()
-        # print(self.__valid_paths)
-        # another_path = self.__path_finder.get_path(
-        #     origin=self.__hubs['conv_restricted7'], turn=7
-        # )
-        # print(another_path)
+
+    # def test(self) -> None:
+    #     """Test the simulation."""
+    #     # print(self.__drone_moves)
+    #     self.__simulate()
+    #     print(self.__path)
+    #     print()
+    #     for move in self.__drone_moves.values():
+    #         print(move)
+    #         print()
+    #     # print(self.__starts)
+    #     # print()
+    #     # print(self.__drone_moves)
+    #     # print()
+    #     # # print(self.__drone_moves[2])
+    #     print(self.__turns)
+    #     print()
+    #     # print(self.__valid_paths)
+    #     # another_path = self.__path_finder.get_path(
+    #     #     origin=self.__hubs['conv_restricted7'], turn=7
+    #     # )
+    #     # print(another_path)

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   pathfinder.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/04 18:10:05 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/07 23:24:06 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -38,13 +38,17 @@ class PathFinder:
         hub: Hub = dest
         while hub_relaxation:
             path.insert(0, hub.name)
-            actual_cost, _ = hub_relaxation.pop(hub.name)
+            actual_cost, actual_priority = hub_relaxation.pop(hub.name)
             prev_hub: Hub | None = None
             for name, _ in hub.neighbor.items():
                 prev = self.__hubs[name]
                 if prev.name not in hub_relaxation:
                     continue
-                if actual_cost - hub.move_cost == hub_relaxation[prev.name][0]:
+                if (
+                    actual_cost - hub.move_cost == hub_relaxation[prev.name][0]
+                    and actual_priority - int(hub.priority)
+                    == hub_relaxation[prev.name][1]
+                ):
                     prev_hub = prev
             if not prev_hub:
                 break

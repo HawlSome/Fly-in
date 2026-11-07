@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/07 21:58:23 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/07 23:02:15 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -22,12 +22,11 @@ def main() -> None:
     try:
         drones, hubs = MainParser().parse()
         simulator = Simulator(drones=drones, hubs=hubs)
-        print(map)
-        simulator.test()
+        simulator.run_simulation()
 
-        print()
-        for hub in hubs.values():
-            print(hub.name, hub.link_track, hub.hub_track)
+        # print()
+        # for hub in hubs.values():
+        #     print(hub.name, hub.link_track, hub.hub_track)
     except ValueError as e:
         print(
             "[ERROR] - "
