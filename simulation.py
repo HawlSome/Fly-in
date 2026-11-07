@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   simulation.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/05 15:51:00 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/05 23:19:56 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -70,7 +70,7 @@ class Simulator:
 
     def __move_through_path(
         self, drone: Drone, chosen_path: tuple[int, list[str]],
-        check_path: bool = False
+        check_mode: bool = False
     ) -> int:
         original_tracks = {
             name: (deepcopy(hub.hub_track), deepcopy(hub.link_track))
@@ -97,7 +97,7 @@ class Simulator:
             self.__turns[drone.id] = turn
             self.__drone_moves[drone.id].append((hub.name, turn))
             i += 1
-        if not status or check_path:
+        if not status or check_mode:
             self.__turns[drone.id] = 0
             self.__set_to_original_track(original_track=original_tracks)
         return status
@@ -115,7 +115,7 @@ class Simulator:
             self.__valid_paths.append((self.__starts[first_drone.id], ) + path)
         for drone in drones:
             status = self.__move_through_path(
-                drone=drone, chosen_path=path, check_path=True
+                drone=drone, chosen_path=path, check_mode=True
             )
             while not status:
                 self.__starts[drone.id] += 1
@@ -125,7 +125,7 @@ class Simulator:
                 if not path[0]:
                     continue
                 status = self.__move_through_path(
-                    drone=drone, chosen_path=path, check_path=True
+                    drone=drone, chosen_path=path, check_mode=True
                 )
             status = self.__move_through_path(drone=drone, chosen_path=path)
             if (
