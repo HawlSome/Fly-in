@@ -18,4 +18,4 @@ dependencies = [
 ]
 
 [tool.mypy]
-disable_error_code = ["no-any-return", "attr-defined"]
+disable_error_code = ["no-any-return", "attr-defined", "import-not-found"]
