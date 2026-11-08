@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/08 07:06:09 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/08 07:15:36 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -178,25 +178,3 @@ class Simulator:
                 for d in drone:
                     print(f"D{d}-{track}", end=" ")
             print()
-
-    # def test(self) -> None:
-    #     """Test the simulation."""
-    #     # print(self.__drone_moves)
-    #     self.__simulate()
-    #     print(self.__path)
-    #     print()
-    #     for move in self.__drone_moves.values():
-    #         print(move)
-    #         print()
-    #     # print(self.__starts)
-    #     # print()
-    #     # print(self.__drone_moves)
-    #     # print()
-    #     # # print(self.__drone_moves[2])
-    #     print(self.__turns)
-    #     print()
-    #     # print(self.__valid_paths)
-    #     # another_path = self.__path_finder.get_path(
-    #     #     origin=self.__hubs['conv_restricted7'], turn=7
-    #     # )
-    #     # print(another_path)
