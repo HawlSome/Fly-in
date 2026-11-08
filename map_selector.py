@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/07 17:53:00 by varandri            #+#    #+#            #
-#   Updated: 2026/11/07 22:47:31 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/08 07:27:35 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -83,7 +83,6 @@ class MapSelector:
             if map_select == "exit":
                 exit()
             selected = True
-
-        print("\n")
+        print()
         self.__console.print("—" * 50, justify="center")
         return map_choices[map_select]

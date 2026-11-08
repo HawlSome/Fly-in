@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/08 07:00:29 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/08 07:26:24 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -32,6 +32,11 @@ def main() -> None:
             "[ERROR] - "
             f"{e.__class__.__name__}: "
             f"{e}"
+        )
+    except (KeyboardInterrupt, EOFError) as e:
+        print(
+            f"[ERROR] - {e.__class__.__name__}: "
+            "The programm stopped unexpectedly"
         )
 
 
