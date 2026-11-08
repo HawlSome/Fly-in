@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/08 07:15:36 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/08 07:33:17 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -163,9 +163,8 @@ class Simulator:
         """Run the simulation of the drones."""
         turn_track: dict[int, Any] = {}
         self.__simulate()
-        print()
-        print(self.__turns)
-        print()
+        max_turn = max(self.__turns.values())
+        print(f"\nMax Turn: {max_turn}\n")
         for drone, moves in self.__drone_moves.items():
             for hub, turn in moves:
                 if turn_track.get(turn) is None:
