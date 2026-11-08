@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/07 23:18:59 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/08 07:06:09 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -45,7 +45,7 @@ class Simulator:
         return start
 
     @property
-    def __end(self) -> Hub:
+    def __graph_end(self) -> Hub:
         """Return the end of the graph."""
         end: Hub
         for _, hub in self.__hubs.items():
@@ -56,7 +56,7 @@ class Simulator:
     @property
     def __path_finder(self) -> PathFinder:
         """Return a pathfinder instance."""
-        end = self.__end
+        end = self.__graph_end
         path_finder = PathFinder(hubs=self.__hubs, dest=end)
         return path_finder
 
@@ -67,6 +67,22 @@ class Simulator:
             hub_track, link_track = original_track[name]
             hub.hub_track = hub_track
             hub.link_track = link_track
+
+    def __set_start_hub_track(
+        self, *, move_turn: list[tuple[str, int]],
+        drone_id: int
+    ) -> None:
+        for hub, turn in move_turn:
+            if "-" in hub:
+                continue
+            if self.__hubs[hub].type == HubType.START:
+                for i in range(0, turn + 1):
+                    if (hub, i) not in self.__drone_moves[drone_id]:
+                        self.__drone_moves[drone_id].append((hub, i))
+                    if self.__hubs[hub].hub_track.get(i) is None:
+                        self.__hubs[hub].hub_track[i] = 1
+                    else:
+                        self.__hubs[hub].hub_track[i] += 1
 
     def __move_through_path(
         self, drone: Drone, chosen_path: tuple[int, list[str]],
@@ -104,6 +120,9 @@ class Simulator:
         if not status or check_mode:
             self.__turns[drone.id] = 0
             self.__set_to_original_track(original_track=original_tracks)
+        self.__set_start_hub_track(
+            drone_id=drone.id, move_turn=self.__drone_moves[drone.id][:]
+        )
         return status
 
     def __simulate(self) -> None:
@@ -113,7 +132,7 @@ class Simulator:
         path = self.__path
         if not path[1]:
             raise PathError(
-                f"No Path leads to the end '{self.__end.name}'."
+                f"No Path leads to the end '{self.__graph_end.name}'."
             )
         if self.__move_through_path(drone=first_drone, chosen_path=path):
             self.__valid_paths.append((self.__starts[first_drone.id], ) + path)
@@ -144,15 +163,20 @@ class Simulator:
         """Run the simulation of the drones."""
         turn_track: dict[int, Any] = {}
         self.__simulate()
+        print()
+        print(self.__turns)
+        print()
         for drone, moves in self.__drone_moves.items():
             for hub, turn in moves:
-                if not turn_track.get(turn):
+                if turn_track.get(turn) is None:
                     turn_track[turn] = {}
-                turn_track[turn][hub] = drone
+                if turn_track[turn].get(hub) is None:
+                    turn_track[turn][hub] = []
+                turn_track[turn][hub].append(drone)
         for turn in turn_track:
-            print(f"Turn {turn}: ", end="")
             for track, drone in turn_track[turn].items():
-                print(f"D{drone}-{track}", end=" ")
+                for d in drone:
+                    print(f"D{d}-{track}", end=" ")
             print()
 
     # def test(self) -> None:

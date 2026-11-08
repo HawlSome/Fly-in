@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/05 11:01:58 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/08 07:10:34 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -16,6 +16,7 @@ from enums import ZoneType, HubType
 from pydantic import (
     BaseModel, Field, model_validator, ConfigDict, field_serializer
 )
+from sys import maxsize
 
 
 class HubMetadata(BaseModel):
@@ -58,6 +59,13 @@ class Hub(BaseModel):
             ZoneType.PRIORITY: 1,
             ZoneType.RESTRICTED: 2
         }[zone]
+        return self
+
+    @model_validator(mode="after")
+    def max_drone_per_type_setter(self) -> "Hub":
+        """Set the start and the end with illimited max_drones."""
+        if self.type == HubType.END or self.type == HubType.START:
+            self.metadata.max_drones = maxsize
         return self
 
     @model_validator(mode="after")
