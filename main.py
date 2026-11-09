@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   main.py                                              :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/08 07:26:24 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/09 16:28:55 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """The main entry of the program."""
 from parser import MainParser
 from simulation import Simulator
-# from visual import Visualizer
+from visual import Visualizer
 
 
 def main() -> None:
@@ -23,6 +23,8 @@ def main() -> None:
         drones, hubs = MainParser().parse()
         simulator = Simulator(drones=drones, hubs=hubs)
         simulator.run_simulation()
+        visualizer = Visualizer()
+        visualizer.visualize()
 
         # print()
         # for hub in hubs.values():
