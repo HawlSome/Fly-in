@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   simulation.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/08 07:33:17 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/13 15:50:22 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -95,6 +95,8 @@ class Simulator:
         self.__drone_moves[drone.id].clear()
         status = 1
         cost, path = chosen_path
+        if not path:
+            return 0
         hub = self.__hubs[path[0]]
         cost -= hub.move_cost
         self.__turns[drone.id] = 0
@@ -137,6 +139,9 @@ class Simulator:
         if self.__move_through_path(drone=first_drone, chosen_path=path):
             self.__valid_paths.append((self.__starts[first_drone.id], ) + path)
         for drone in drones:
+            path = self.__path_finder.get_path(
+                    origin=self.__graph_start, turn=self.__starts[drone.id]
+                )
             status = self.__move_through_path(
                 drone=drone, chosen_path=path, check_mode=True
             )
