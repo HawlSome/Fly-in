@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/18 14:52:42 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/18 17:27:33 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -23,12 +23,13 @@ def main() -> None:
         drones, hubs = MainParser().parse()
         simulator = Simulator(drones=drones, hubs=hubs)
         simulator.run_simulation()
+        Helper.scale_coordinate(hubs=hubs)
         # visualizer = Visualizer()
         # visualizer.visualize()
 
         # print()
         # for hub in hubs.values():
-        #     print(hub.name, hub.link_track, hub.hub_track)
+        #     print(hub.name, hub.x, hub.y)
     except ValueError as e:
         print(
             "[ERROR] - "
