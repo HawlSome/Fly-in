@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/07 22:46:04 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/18 13:42:25 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -103,6 +103,7 @@ class MapDict:
         names: list[str] = []
         nb_drones: list[dict[str, Any]] = []
         types: list[str] = []
+        coordinates: list[tuple[int, ...]] = []
         with path.open(mode="r") as opened_file:
             for line in opened_file:
                 line = self.__trim_comments(line).lower()
@@ -125,6 +126,7 @@ class MapDict:
                     self.__parsed_map.append(hub)
                     name = hub["name"]
                     h_type = hub["type"]
+                    h_coordinate = (hub["x"], hub["y"])
                     if name in names:
                         raise ValueError(
                             f"\n[line] {line}\n"
@@ -136,6 +138,12 @@ class MapDict:
                             f"\n[line] {line}\n"
                             f"'{h_type}' has already been defined.\n"
                             f"There can only be one'{h_type}'."
+                        )
+                    if h_coordinate in coordinates:
+                        raise ValueError(
+                            f"\n[line] {line}\n"
+                            f"'the coordinate {h_coordinate}' is already used"
+                            "by another Hub"
                         )
                     names.append(name)
                     if h_type in ("start_hub", "end_hub"):

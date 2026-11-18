@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   visual.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/09 16:36:48 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/17 13:15:22 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -30,11 +30,11 @@ class Visualizer:
         pr.set_exit_key(rl.KEY_NULL)
 
         camera = pr.Camera2D()
-        camera.offset = (
+        camera.offset = pr.Vector2(
             pr.get_render_width() / 2.0,
             pr.get_render_height() / 2.0
         )
-        camera.target = (0.0, 0.0)
+        camera.target = pr.Vector2(0.0, 0.0)
         camera.rotation = 0.0
         camera.zoom = 1.0
 

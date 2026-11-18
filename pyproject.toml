@@ -10,6 +10,7 @@ dependencies = [
     "flake8-docstrings>=1.7.0",
     "inquirerpy>=0.3.4",
     "mypy>=2.4.0",
+    "pillow>=13.0.0",
     "pydantic>=2.14.1",
     "pyfiglet>=1.0.4",
     "raylib>=6.2.0.0",

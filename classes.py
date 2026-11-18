@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/08 07:10:34 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/18 14:00:54 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,6 +17,8 @@ from pydantic import (
     BaseModel, Field, model_validator, ConfigDict, field_serializer
 )
 from sys import maxsize
+import pyray as pr
+from PIL.ImageColor import getrgb
 
 
 class HubMetadata(BaseModel):
@@ -90,9 +92,17 @@ class Hub(BaseModel):
         return self.metadata.zone == ZoneType.PRIORITY
 
     @property
-    def coordinate(self) -> tuple[int, ...]:
+    def coordinate(self) -> pr.Vector2:
         """A function that returns the coordinate of the actual hub."""
-        return (self.x, self.y)
+        return pr.Vector2(self.x, self.y)
+
+    @property
+    def color(self) -> tuple[int, ...]:
+        """Return the rgb color of the actual hub."""
+        try:
+            return getrgb(self.metadata.color)
+        except Exception:
+            return getrgb("gray")
 
     @field_serializer("neighbor")
     def serialize_connections(
