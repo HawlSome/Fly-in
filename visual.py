@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # ########################################################################### #
 #                                                                             #
 #                                                          :::      ::::::::  #
@@ -7,10 +6,11 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/17 13:15:22 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/18 17:31:09 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
+"""A module that represent all code used for the visualization."""
 
 from screeninfo import get_monitors
 import pyray as pr
@@ -43,20 +43,20 @@ class Visualizer:
             wheel = pr.get_mouse_wheel_move()
 
             if wheel != 0:
-                mouse = pr.get_mouse_position()
+                # mouse = pr.get_mouse_position()
 
                 # World position under mouse before zoom
-                mouse_world = pr.get_screen_to_world_2d(
-                    mouse, camera
-                )
+                # mouse_world = pr.get_screen_to_world_2d(
+                #     mouse, camera
+                # )
 
                 camera.zoom *= 1.0 + wheel * 0.1
                 camera.zoom = max(0.1, min(camera.zoom, 10.0))
 
                 # Keep the mouse position fixed in world space
-                mouse_world_after = pr.get_screen_to_world_2d(
-                    mouse, camera
-                )
+                # mouse_world_after = pr.get_screen_to_world_2d(
+                #     mouse, camera
+                # )
 
                 # camera.target.x += mouse_world.x - mouse_world_after.x
                 # camera.target.y += mouse_world.y - mouse_world_after.y

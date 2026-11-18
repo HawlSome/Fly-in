@@ -6,12 +6,13 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/18 14:01:36 by varandri            #+#    #+#            #
-#   Updated: 2026/11/18 17:27:16 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/18 17:29:57 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A module that contains all needed methods accross the project."""
 from classes import Hub
+
 
 class Helper:
     """A helper class that bundles all the helper methods."""
