@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   simulation.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/13 15:50:22 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/18 17:52:57 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -164,7 +164,7 @@ class Simulator:
                     (self.__starts[first_drone.id], ) + path
                 )
 
-    def run_simulation(self) -> None:
+    def run_simulation(self) -> dict[int, Any]:
         """Run the simulation of the drones."""
         turn_track: dict[int, Any] = {}
         self.__simulate()
@@ -182,3 +182,4 @@ class Simulator:
                 for d in drone:
                     print(f"D{d}-{track}", end=" ")
             print()
+        return turn_track

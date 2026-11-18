@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/18 14:00:54 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/18 19:20:07 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,7 +17,6 @@ from pydantic import (
     BaseModel, Field, model_validator, ConfigDict, field_serializer
 )
 from sys import maxsize
-import pyray as pr
 from PIL.ImageColor import getrgb
 
 
@@ -92,9 +91,9 @@ class Hub(BaseModel):
         return self.metadata.zone == ZoneType.PRIORITY
 
     @property
-    def coordinate(self) -> pr.Vector2:
+    def coordinate(self) -> tuple[int, ...]:
         """A function that returns the coordinate of the actual hub."""
-        return pr.Vector2(self.x, self.y)
+        return (self.x, self.y)
 
     @property
     def color(self) -> tuple[int, ...]:

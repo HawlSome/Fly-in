@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/18 17:27:33 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/18 19:19:47 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,6 +15,7 @@
 from parser import MainParser
 from simulation import Simulator
 from helper import Helper
+from visual import Visualizer
 
 
 def main() -> None:
@@ -22,10 +23,12 @@ def main() -> None:
     try:
         drones, hubs = MainParser().parse()
         simulator = Simulator(drones=drones, hubs=hubs)
-        simulator.run_simulation()
+        turn_track = simulator.run_simulation()
         Helper.scale_coordinate(hubs=hubs)
-        # visualizer = Visualizer()
-        # visualizer.visualize()
+        visualizer = Visualizer(
+            hubs=hubs, drones=drones, turn_track=turn_track
+        )
+        visualizer.visualize()
 
         # print()
         # for hub in hubs.values():

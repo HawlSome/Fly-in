@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/18 14:01:36 by varandri            #+#    #+#            #
-#   Updated: 2026/11/18 17:29:57 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/18 19:18:58 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -60,28 +60,29 @@ class Helper:
     def scale_coordinate(*, hubs: dict[str, Hub]) -> None:
         """Scale the coordinate of the hubs."""
         from math import floor
-        min_x = Helper.__get_min_x(hubs)
-        min_y = Helper.__get_min_y(hubs)
+        from screeninfo import get_monitors
+        screen_w = get_monitors()[0].width
+        screen_h = get_monitors()[0].height
         max_x = Helper.__get_max_x(hubs)
         max_y = Helper.__get_max_y(hubs)
+        origin_x = floor(screen_w / 2)
+        origin_y = floor(screen_h / 2)
         if max_x != 1:
             max_x += 1
         if max_y != 1:
             max_y += 1
-        x_scale = floor(1920 / 2)
-        y_scale = floor(1080 / 2)
         if max_x > 1:
-            x_scale = 1920 // max_x
+            origin_x = floor(screen_w / max_x)
         if max_y > 1:
-            y_scale = 1080 // max_y
-        x_i = 1
-        y_i = 1
+            origin_y = floor(screen_h / max_y)
+        scale_x = origin_x
+        scale_y = origin_y
+        if scale_x < 100:
+            scale_x = 200
+        if scale_y < 100:
+            scale_y = 200
         for hub in hubs.values():
-            hub.x += -min_x
-            hub.x += x_i * x_scale
-            hub.y += -min_y
-            hub.y += y_i * y_scale
-            if x_i < max_x:
-                x_i += 1
-            if y_i < max_y:
-                y_i += 1
+            hub.x *= scale_x
+            hub.x += origin_x
+            hub.y *= scale_y
+            hub.y += origin_y
