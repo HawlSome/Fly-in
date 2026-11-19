@@ -6,12 +6,13 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/18 14:01:36 by varandri            #+#    #+#            #
-#   Updated: 2026/11/18 19:18:58 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/19 07:59:09 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A module that contains all needed methods accross the project."""
 from classes import Hub
+from enums import HubType
 
 
 class Helper:
@@ -78,11 +79,31 @@ class Helper:
         scale_x = origin_x
         scale_y = origin_y
         if scale_x < 100:
-            scale_x = 200
+            scale_x = 100
         if scale_y < 100:
-            scale_y = 200
+            scale_y = 100
         for hub in hubs.values():
             hub.x *= scale_x
             hub.x += origin_x
             hub.y *= scale_y
             hub.y += origin_y
+
+    @staticmethod
+    def get_color(color: tuple[int, ...]) -> tuple[int, ...]:
+        """Return a light color from a base rgb."""
+        r, g, b, *t = color
+        return (
+            int(r + (255 - r) * 0.42),
+            int(g + (255 - g) * 0.42),
+            int(b + (255 - b) * 0.42),
+            255
+        )
+
+    @staticmethod
+    def get_start_hub(hubs: dict[str, Hub]) -> Hub:
+        """Return the start of the Hubs in the grap."""
+        start: Hub
+        for hub in hubs.values():
+            if hub.type == HubType.START:
+                start = hub
+        return start

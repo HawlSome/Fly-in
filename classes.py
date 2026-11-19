@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/18 19:20:07 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/19 08:05:53 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -99,9 +99,10 @@ class Hub(BaseModel):
     def color(self) -> tuple[int, ...]:
         """Return the rgb color of the actual hub."""
         try:
-            return getrgb(self.metadata.color)
+            r, g, b, *_ = getrgb(self.metadata.color)
         except Exception:
-            return getrgb("gray")
+            r, g, b, *_ = getrgb("black")
+        return r, g, b
 
     @field_serializer("neighbor")
     def serialize_connections(

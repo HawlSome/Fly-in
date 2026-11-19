@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/18 18:43:20 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/19 08:05:39 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,6 +17,8 @@ from classes import Hub, Drone
 from typing import Any
 import pyray as pr
 import raylib as rl
+from helper import Helper
+from PIL.ImageColor import getrgb
 
 
 class Visualizer:
@@ -33,6 +35,17 @@ class Visualizer:
         self.__h = get_monitors()[0].height
         self.__w = get_monitors()[0].width
 
+    def __init_camera(self, camera: pr.Camera2D) -> None:
+        screen_w = self.__w
+        screen_h = self.__h
+        camera.offset = pr.Vector2(
+            pr.get_render_width() / 2.0,
+            pr.get_render_height() / 2.0
+        )
+        camera.target = pr.Vector2(screen_w / 2, screen_h / 2)
+        camera.rotation = 0.0
+        camera.zoom = 1.0
+
     def __draw_links(self) -> None:
         done: list[set[str]] = []
         for hub_name in self.__hubs:
@@ -44,29 +57,39 @@ class Visualizer:
                 nghb_x, nghb_y = (
                     self.__hubs[nghb_name].x, self.__hubs[nghb_name].y
                 )
-                pr.draw_line(hub_x, hub_y, nghb_x, nghb_y, pr.BLACK)
+                pr.draw_line_ex(
+                    pr.Vector2(hub_x, hub_y),
+                    pr.Vector2(nghb_x, nghb_y),
+                    2.0, pr.DARKGRAY
+                )
                 done.append({hub_name, nghb_name})
         done.clear()
 
-    def __draw_shapes(self) -> None:
+    def __draw_hubs(self) -> None:
         for hub in self.__hubs.values():
-            size = 40
+            size = 30
             x, y = hub.coordinate
-            pr.draw_circle(x, y, size, hub.color)
+            # pr.draw_poly_lines_ex(pr.Vector2(x, y),
+            # 6, size + 2, 0, 10.0, pr.DARKGRAY)
+            # pr.draw_poly(pr.Vector2(x, y), 6, size, 0, (hub.color) + (255, ))
+            pr.draw_circle(x, y, size, Helper.get_color(hub.color))
+            pr.draw_circle_lines_ex(
+                pr.Vector2(x, y), size + 2, 2.0, pr.DARKBROWN
+            )
+
+    def __draw_drones(self) -> None:
+        start_coordinate = Helper.get_start_hub(self.__hubs).coordinate
+        for _ in self.__drones:
+            pr.draw_poly(
+                start_coordinate, 4,
+                15, 1, Helper.get_color(getrgb("purple"))
+            )
 
     def __visual_life_cycle(self) -> None:
         pr.set_target_fps(120)
         pr.set_exit_key(rl.KEY_NULL)
-
         camera = pr.Camera2D()
-        camera.offset = pr.Vector2(
-            pr.get_render_width() / 2.0,
-            pr.get_render_height() / 2.0
-        )
-        camera.target = pr.Vector2(self.__w / 2, self.__h / 2)
-        camera.rotation = 0.0
-        camera.zoom = 1.0
-
+        self.__init_camera(camera)
         while not pr.window_should_close():
             # Zoom with mouse wheel
             wheel = pr.get_mouse_wheel_move()
@@ -91,7 +114,7 @@ class Visualizer:
                 # camera.target.y += mouse_world.y - mouse_world_after.y
 
             pr.begin_drawing()
-            pr.clear_background(pr.RAYWHITE)
+            pr.clear_background(pr.WHITE)
 
             pr.begin_mode_2d(camera)
 
@@ -101,7 +124,8 @@ class Visualizer:
                 break
 
             self.__draw_links()
-            self.__draw_shapes()
+            self.__draw_hubs()
+            self.__draw_drones()
 
             pr.end_mode_2d()
             pr.end_drawing()
@@ -109,6 +133,7 @@ class Visualizer:
     def visualize(self) -> None:
         """Visualize the simulation of the program."""
         pr.set_trace_log_level(rl.LOG_NONE)
+        pr.set_config_flags(rl.FLAG_MSAA_4X_HINT)
         pr.init_window(self.__w, self.__h, "Fly-in")
         self.__visual_life_cycle()
         pr.close_window()
