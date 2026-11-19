@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/18 14:01:36 by varandri            #+#    #+#            #
-#   Updated: 2026/11/19 07:59:09 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/19 16:32:37 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -56,6 +56,12 @@ class Helper:
         hub = max(hubs, key=lambda name: hubs[name].y)
         max_y = hubs[hub].y
         return max_y + 1
+
+    @staticmethod
+    def normalize_y_axis(hubs: dict[str, Hub]) -> None:
+        """Make the y axis of the hub to act like normal y axis on visual."""
+        for hub in hubs.values():
+            hub.y *= -1
 
     @staticmethod
     def scale_coordinate(*, hubs: dict[str, Hub]) -> None:

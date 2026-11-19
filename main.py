@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/18 19:19:47 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/19 16:33:11 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -24,6 +24,7 @@ def main() -> None:
         drones, hubs = MainParser().parse()
         simulator = Simulator(drones=drones, hubs=hubs)
         turn_track = simulator.run_simulation()
+        Helper.normalize_y_axis(hubs=hubs)
         Helper.scale_coordinate(hubs=hubs)
         visualizer = Visualizer(
             hubs=hubs, drones=drones, turn_track=turn_track

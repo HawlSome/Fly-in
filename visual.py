@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/19 08:23:12 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/19 16:42:54 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -60,7 +60,7 @@ class Visualizer:
                 pr.draw_line_ex(
                     pr.Vector2(hub_x, hub_y),
                     pr.Vector2(nghb_x, nghb_y),
-                    2.0, pr.DARKGRAY
+                    3.0, pr.DARKGRAY
                 )
                 done.append({hub_name, nghb_name})
         done.clear()
@@ -72,17 +72,17 @@ class Visualizer:
             # pr.draw_poly_lines_ex(pr.Vector2(x, y),
             # 6, size + 2, 0, 10.0, pr.DARKGRAY)
             # pr.draw_poly(pr.Vector2(x, y), 6, size, 0, (hub.color) + (255, ))
-            pr.draw_circle(x, y, size, Helper.get_color(hub.color))
+            pr.draw_circle(x, y, size, pr.WHITE)
             pr.draw_circle_lines_ex(
-                pr.Vector2(x, y), size + 2, 2.0, pr.DARKBROWN
+                pr.Vector2(x, y), size + 2, 6.0, Helper.get_color(hub.color)
             )
 
     def __draw_drones(self) -> None:
         start_coordinate = Helper.get_start_hub(self.__hubs).coordinate
         for _ in self.__drones:
-            pr.draw_poly_lines_ex(
+            pr.draw_poly(
                 start_coordinate, 4,
-                15, 1, 2.0, Helper.get_color(getrgb("purple"))
+                18, 1, Helper.get_color(getrgb("black"))
             )
 
     def __visual_life_cycle(self) -> None:
