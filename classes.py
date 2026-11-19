@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/19 08:05:53 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/19 08:11:45 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -101,7 +101,7 @@ class Hub(BaseModel):
         try:
             r, g, b, *_ = getrgb(self.metadata.color)
         except Exception:
-            r, g, b, *_ = getrgb("black")
+            r, g, b, *_ = getrgb("lightgray")
         return r, g, b
 
     @field_serializer("neighbor")

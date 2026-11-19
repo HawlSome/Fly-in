@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/19 08:05:39 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/19 08:18:57 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -80,9 +80,9 @@ class Visualizer:
     def __draw_drones(self) -> None:
         start_coordinate = Helper.get_start_hub(self.__hubs).coordinate
         for _ in self.__drones:
-            pr.draw_poly(
+            pr.draw_poly_lines_ex(
                 start_coordinate, 4,
-                15, 1, Helper.get_color(getrgb("purple"))
+                15, 1, 2.0, Helper.get_color(getrgb("black"))
             )
 
     def __visual_life_cycle(self) -> None:
