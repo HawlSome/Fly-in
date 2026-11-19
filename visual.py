@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/19 19:59:40 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/20 00:39:33 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -104,16 +104,50 @@ class Visualizer:
             )
 
     def __draw_drones(self, font: pr.Font) -> None:
-        start_coordinate = Helper.get_start_hub(self.__hubs).coordinate
+        x = Helper.get_start_hub(self.__hubs).x
+        y = Helper.get_start_hub(self.__hubs).y
         for drone in self.__drones:
-            pr.draw_poly(
-                start_coordinate, 4,
-                12, 1, Helper.get_color(getrgb("black"))
+            margin = 8
+            if drone.id > 9:
+                margin += 3
+            pr.draw_circle(
+                x, y, 18, Helper.get_color(getrgb("black"))
             )
+            name_coordinate = pr.Vector2(x - margin, y - 8)
             pr.draw_text_ex(
-                font, f"D1", start_coordinate,
-                13, 1, pr.BLACK
+                font, f"D{drone.id}", name_coordinate,
+                16, 1, pr.WHITE
             )
+
+    def __draw_user_tip(self, font: pr.Font) -> None:
+        rectangle = pr.Rectangle(5, 5, 300, 160)
+        pr.draw_rectangle(5, 5, 300, 160, pr.WHITE)
+        pr.draw_text_ex(
+            font, "ESC / ALT + F4: EXIT", pr.Vector2(14, 14),
+            18, 1, Helper.get_color(getrgb("black"))
+        )
+        pr.draw_text_ex(
+            font, "CTRL + '+'|'-': ZOOM", pr.Vector2(14, 14 + 30),
+            18, 1, Helper.get_color(getrgb("black"))
+        )
+        pr.draw_text_ex(
+            font, "ARROWS BUTTON: MOVE THE CAMERA",
+            pr.Vector2(14, 14 + (30 * 2)),
+            18, 1, Helper.get_color(getrgb("black"))
+        )
+        pr.draw_text_ex(
+            font, "SPACE: PAUSE THE SIMULATION",
+            pr.Vector2(14, 14 + (30 * 3)),
+            18, 1, Helper.get_color(getrgb("black"))
+        )
+        pr.draw_text_ex(
+            font, "N: PASS TO THE NEXT TURN",
+            pr.Vector2(14, 14 + (30 * 4)),
+            18, 1, Helper.get_color(getrgb("black"))
+        )
+        pr.draw_rectangle_lines_ex(
+            rectangle, 3.0, Helper.get_color(getrgb("black"))
+        )
 
     def __visual_life_cycle(self) -> None:
         font = pr.load_font("opsb.ttf")
@@ -140,6 +174,7 @@ class Visualizer:
             self.__draw_drones(font)
 
             pr.end_mode_2d()
+            self.__draw_user_tip(font)
             pr.end_drawing()
 
     def visualize(self) -> None:
