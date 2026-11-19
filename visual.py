@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/20 00:48:16 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/20 00:58:41 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -123,7 +123,7 @@ class Visualizer:
         rectangle = pr.Rectangle(5, 5, 300, 190)
         pr.draw_rectangle(5, 5, 300, 190, pr.WHITE)
         pr.draw_text_ex(
-            font, "ESC / ALT + F4: EXIT", pr.Vector2(14, 14),
+            font, "ESC: EXIT", pr.Vector2(14, 14),
             18, 1, Helper.get_color(getrgb("black"))
         )
         pr.draw_text_ex(
