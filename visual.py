@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/19 16:42:54 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/19 19:59:40 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -46,6 +46,31 @@ class Visualizer:
         camera.rotation = 0.0
         camera.zoom = 1.0
 
+    def __camera_move(self, camera: pr.Camera2D) -> None:
+        camera_speed = 5
+        if pr.is_key_down(rl.KEY_LEFT):
+            camera.target.x -= camera_speed
+        if pr.is_key_down(rl.KEY_UP):
+            camera.target.y -= camera_speed
+        if pr.is_key_down(rl.KEY_RIGHT):
+            camera.target.x += camera_speed
+        if pr.is_key_down(rl.KEY_DOWN):
+            camera.target.y += camera_speed
+
+    def __camera_zoom(self, camera: pr.Camera2D) -> None:
+        if (
+            pr.is_key_down(rl.KEY_LEFT_CONTROL) and
+            pr.is_key_pressed(rl.KEY_EQUAL)
+        ):
+            camera.zoom *= 1.0 + 1 * 0.1
+            camera.zoom = max(0.1, min(camera.zoom, 10.0))
+        if (
+            pr.is_key_down(rl.KEY_LEFT_CONTROL) and
+            pr.is_key_pressed(rl.KEY_MINUS)
+        ):
+            camera.zoom *= 1.0 - 1 * 0.1
+            camera.zoom = max(0.1, min(camera.zoom, 10.0))
+
     def __draw_links(self) -> None:
         done: list[set[str]] = []
         for hub_name in self.__hubs:
@@ -65,53 +90,40 @@ class Visualizer:
                 done.append({hub_name, nghb_name})
         done.clear()
 
-    def __draw_hubs(self) -> None:
+    def __draw_hubs(self, font: pr.Font) -> None:
         for hub in self.__hubs.values():
-            size = 30
+            size = 35
             x, y = hub.coordinate
-            # pr.draw_poly_lines_ex(pr.Vector2(x, y),
-            # 6, size + 2, 0, 10.0, pr.DARKGRAY)
-            # pr.draw_poly(pr.Vector2(x, y), 6, size, 0, (hub.color) + (255, ))
             pr.draw_circle(x, y, size, pr.WHITE)
             pr.draw_circle_lines_ex(
                 pr.Vector2(x, y), size + 2, 6.0, Helper.get_color(hub.color)
             )
+            pr.draw_text_ex(
+                font, hub.name, pr.Vector2(x - 17, y + 40),
+                18, 1, pr.PURPLE
+            )
 
-    def __draw_drones(self) -> None:
+    def __draw_drones(self, font: pr.Font) -> None:
         start_coordinate = Helper.get_start_hub(self.__hubs).coordinate
-        for _ in self.__drones:
+        for drone in self.__drones:
             pr.draw_poly(
                 start_coordinate, 4,
-                18, 1, Helper.get_color(getrgb("black"))
+                12, 1, Helper.get_color(getrgb("black"))
+            )
+            pr.draw_text_ex(
+                font, f"D1", start_coordinate,
+                13, 1, pr.BLACK
             )
 
     def __visual_life_cycle(self) -> None:
+        font = pr.load_font("opsb.ttf")
         pr.set_target_fps(120)
         pr.set_exit_key(rl.KEY_NULL)
         camera = pr.Camera2D()
         self.__init_camera(camera)
         while not pr.window_should_close():
-            # Zoom with mouse wheel
-            wheel = pr.get_mouse_wheel_move()
-
-            if wheel != 0:
-                # mouse = pr.get_mouse_position()
-
-                # World position under mouse before zoom
-                # mouse_world = pr.get_screen_to_world_2d(
-                #     mouse, camera
-                # )
-
-                camera.zoom *= 1.0 + wheel * 0.1
-                camera.zoom = max(0.1, min(camera.zoom, 10.0))
-
-                # Keep the mouse position fixed in world space
-                # mouse_world_after = pr.get_screen_to_world_2d(
-                #     mouse, camera
-                # )
-
-                # camera.target.x += mouse_world.x - mouse_world_after.x
-                # camera.target.y += mouse_world.y - mouse_world_after.y
+            self.__camera_move(camera)
+            self.__camera_zoom(camera)
 
             pr.begin_drawing()
             pr.clear_background(pr.WHITE)
@@ -124,8 +136,8 @@ class Visualizer:
                 break
 
             self.__draw_links()
-            self.__draw_hubs()
-            self.__draw_drones()
+            self.__draw_hubs(font)
+            self.__draw_drones(font)
 
             pr.end_mode_2d()
             pr.end_drawing()

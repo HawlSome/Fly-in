@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/18 14:01:36 by varandri            #+#    #+#            #
-#   Updated: 2026/11/19 16:32:37 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/19 19:55:24 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -85,9 +85,9 @@ class Helper:
         scale_x = origin_x
         scale_y = origin_y
         if scale_x < 100:
-            scale_x = 100
+            scale_x += 100
         if scale_y < 100:
-            scale_y = 100
+            scale_y += 100
         for hub in hubs.values():
             hub.x *= scale_x
             hub.x += origin_x
@@ -96,12 +96,12 @@ class Helper:
 
     @staticmethod
     def get_color(color: tuple[int, ...]) -> tuple[int, ...]:
-        """Return a light color from a base rgb."""
+        """Return a lighter color from a base rgb."""
         r, g, b, *t = color
         return (
-            int(r + (255 - r) * 0.42),
-            int(g + (255 - g) * 0.42),
-            int(b + (255 - b) * 0.42),
+            int(r + (255 - r) * 0.35),
+            int(g + (255 - g) * 0.35),
+            int(b + (255 - b) * 0.35),
             255
         )
 
