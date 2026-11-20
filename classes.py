@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/19 16:21:54 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/20 16:32:10 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -72,9 +72,13 @@ class Hub(BaseModel):
     @model_validator(mode="after")
     def validate_cost_type(self) -> "Hub":
         """Validate the the type of the zone with the type of the Hub."""
-        if self.type == HubType.END and not self.move_cost:
+        if (
+            (self.type == HubType.END and not self.move_cost) or
+            (self.type == HubType.START and not self.move_cost)
+        ):
             raise ValueError(
-                f"End hub '{self.name}' can't be set as a 'BLOCKED' zone"
+                f"The {self.type.value} '{self.name}' can't be set as"
+                " a 'BLOCKED' zone"
             )
         return self
 

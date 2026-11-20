@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/18 17:52:57 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/20 18:01:09 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -178,8 +178,13 @@ class Simulator:
                     turn_track[turn][hub] = []
                 turn_track[turn][hub].append(drone)
         for turn in turn_track:
-            for track, drone in turn_track[turn].items():
+            for hub, drone in turn_track[turn].items():
                 for d in drone:
-                    print(f"D{d}-{track}", end=" ")
+                    if (
+                        "-" not in hub and
+                        self.__hubs[hub].type == HubType.START
+                    ):
+                        continue
+                    print(f"D{d}-{hub}", end=" ")
             print()
         return turn_track

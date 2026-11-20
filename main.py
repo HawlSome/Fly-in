@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/19 16:33:11 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/20 18:23:45 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -34,12 +34,12 @@ def main() -> None:
         # print()
         # for hub in hubs.values():
         #     print(hub.name, hub.x, hub.y)
-    except ValueError as e:
-        print(
-            "[ERROR] - "
-            f"{e.__class__.__name__}: "
-            f"{e}"
-        )
+    # except ValueError as e:
+    #     print(
+    #         "[ERROR] - "
+    #         f"{e.__class__.__name__}: "
+    #         f"{e}"
+    #     )
     except (KeyboardInterrupt, EOFError) as e:
         print(
             f"[ERROR] - {e.__class__.__name__}: "

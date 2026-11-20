@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/20 07:55:22 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/20 20:23:39 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -24,7 +24,13 @@ from PIL.ImageColor import getrgb
 class AnimationState:
     """A class for saving the animation state."""
 
-    pass
+    def __init__(self, hubs: dict[str, Hub], drones: list[Drone]) -> None:
+        """Initialize the instance of this actual class."""
+        self.turn = 0
+        self.occupying_hub: dict[int, str] = {}
+        start_hub = Helper.get_start_hub(hubs)
+        for drone in drones:
+            self.occupying_hub[drone.id] = start_hub.name
 
 
 class Visualizer:
@@ -40,6 +46,7 @@ class Visualizer:
         self.__turn_track = turn_track
         self.__h = get_monitors()[0].height
         self.__w = get_monitors()[0].width
+        self.__animation_state = AnimationState(hubs, drones)
 
     def __init_camera(self, camera: pr.Camera2D) -> None:
         screen_w = self.__w
@@ -80,7 +87,7 @@ class Visualizer:
     def __draw_links(self) -> None:
         done: list[set[str]] = []
         for hub_name in self.__hubs:
-            hub_x, hub_y = self.__hubs[hub_name].x, self.__hubs[hub_name].y
+            hub_x, hub_y = self.__hubs[hub_name].coordinate
             for nghb_name in self.__hubs[hub_name].neighbor:
                 if {hub_name, nghb_name} in done:
                     print
@@ -110,8 +117,7 @@ class Visualizer:
             )
 
     def __draw_drones(self, font: pr.Font) -> None:
-        x = Helper.get_start_hub(self.__hubs).x
-        y = Helper.get_start_hub(self.__hubs).y
+        x, y = Helper.get_start_hub(self.__hubs).coordinate
         for drone in self.__drones:
             margin = 8
             if drone.id > 9:
@@ -124,6 +130,30 @@ class Visualizer:
                 font, f"D{drone.id}", name_coordinate,
                 16, 1, pr.WHITE
             )
+
+    def __draw_drones_per_hub(
+        self, hub: str, drone: Drone,
+        font: pr.Font
+    ) -> None:
+        margin = 8
+        if "-" not in hub:
+            hb = self.__hubs[hub]
+            x, y = hb.coordinate
+        else:
+            a, b = hub.split("-")
+            huba_a, hub_b = self.__hubs[a], self.__hubs[b]
+            mid_x, mid_y = Helper.get_middle_point(huba_a, hub_b)
+            x, y = int(mid_x), int(mid_y)
+        if drone.id > 9:
+            margin += 3
+        pr.draw_circle(
+            x, y, 18, Helper.get_color(getrgb("black"))
+        )
+        name_coordinate = pr.Vector2(x - margin, y - 8)
+        pr.draw_text_ex(
+            font, f"D{drone.id}", name_coordinate,
+            16, 1, pr.WHITE
+        )
 
     def __draw_user_tip(self, font: pr.Font) -> None:
         rectangle = pr.Rectangle(5, 5, 300, 190)
@@ -160,12 +190,28 @@ class Visualizer:
             rectangle, 3.0, Helper.get_color(getrgb("black"))
         )
 
-    def __animate_simulation(self) -> None:
+    def __animate_simulation(self, font: pr.Font) -> None:
         pause = True
         if pr.is_key_released(rl.KEY_SPACE):
             pause = not pause
-        if not pause or pr.is_key_pressed(rl.KEY_N):
-            pass
+        if pr.is_key_released(rl.KEY_N):
+            pause = True
+            if self.__animation_state.turn < max(self.__turn_track.keys()):
+                self.__animation_state.turn += 1
+            turn = self.__animation_state.turn
+            for hub, drones in self.__turn_track[turn].items():
+                for drone_id in drones:
+                    drone = Helper.get_drone_by_id(self.__drones, drone_id)
+                    self.__animation_state.occupying_hub[drone_id] = hub
+        if not self.__animation_state.turn:
+            self.__draw_drones(font)
+        if not pause:
+            self.__animation_state.turn += 1
+        else:
+            turn = self.__animation_state.turn
+            for drone in self.__drones:
+                hub = self.__animation_state.occupying_hub[drone.id]
+                self.__draw_drones_per_hub(hub, drone, font)
 
     def __visual_life_cycle(self) -> None:
         font = pr.load_font("opsb.ttf")
@@ -190,7 +236,7 @@ class Visualizer:
 
             self.__draw_links()
             self.__draw_hubs(font)
-            self.__draw_drones(font)
+            self.__animate_simulation(font)
 
             pr.end_mode_2d()
             self.__draw_user_tip(font)

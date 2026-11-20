@@ -6,12 +6,12 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/18 14:01:36 by varandri            #+#    #+#            #
-#   Updated: 2026/11/19 19:55:24 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/20 19:16:14 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A module that contains all needed methods accross the project."""
-from classes import Hub
+from classes import Hub, Drone
 from enums import HubType
 
 
@@ -113,3 +113,21 @@ class Helper:
             if hub.type == HubType.START:
                 start = hub
         return start
+
+    @staticmethod
+    def get_drone_by_id(drones: list[Drone], id: int) -> Drone:
+        """Get a Drone object by id."""
+        drone_obj: Drone
+        for drone in drones:
+            if drone.id == id:
+                drone_obj = drone
+        return drone_obj
+
+    @staticmethod
+    def get_middle_point(hub_a: Hub, hub_b: Hub) -> tuple[float, ...]:
+        """Return the coodinate of the point in the middle of 2 Hubs."""
+        x_a, y_a = hub_a.coordinate
+        x_b, y_b = hub_b.coordinate
+        middle_x = (x_a + x_b) / 2
+        middle_y = (y_a + y_b) / 2
+        return middle_x, middle_y
