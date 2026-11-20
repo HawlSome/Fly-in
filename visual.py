@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/20 00:58:41 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/20 07:55:22 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -19,6 +19,12 @@ import pyray as pr
 import raylib as rl
 from helper import Helper
 from PIL.ImageColor import getrgb
+
+
+class AnimationState:
+    """A class for saving the animation state."""
+
+    pass
 
 
 class Visualizer:
@@ -153,6 +159,13 @@ class Visualizer:
         pr.draw_rectangle_lines_ex(
             rectangle, 3.0, Helper.get_color(getrgb("black"))
         )
+
+    def __animate_simulation(self) -> None:
+        pause = True
+        if pr.is_key_released(rl.KEY_SPACE):
+            pause = not pause
+        if not pause or pr.is_key_pressed(rl.KEY_N):
+            pass
 
     def __visual_life_cycle(self) -> None:
         font = pr.load_font("opsb.ttf")
