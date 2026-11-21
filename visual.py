@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/20 20:23:39 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/21 07:36:01 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -28,9 +28,11 @@ class AnimationState:
         """Initialize the instance of this actual class."""
         self.turn = 0
         self.occupying_hub: dict[int, str] = {}
+        self.actual_coordinate: dict[int, tuple[int, ...]] = {}
         start_hub = Helper.get_start_hub(hubs)
         for drone in drones:
             self.occupying_hub[drone.id] = start_hub.name
+            self.actual_coordinate[drone.id] = start_hub.coordinate
 
 
 class Visualizer:
@@ -117,8 +119,8 @@ class Visualizer:
             )
 
     def __draw_drones(self, font: pr.Font) -> None:
-        x, y = Helper.get_start_hub(self.__hubs).coordinate
         for drone in self.__drones:
+            x, y = self.__animation_state.actual_coordinate[drone.id]
             margin = 8
             if drone.id > 9:
                 margin += 3
@@ -131,11 +133,9 @@ class Visualizer:
                 16, 1, pr.WHITE
             )
 
-    def __draw_drones_per_hub(
-        self, hub: str, drone: Drone,
-        font: pr.Font
-    ) -> None:
+    def __set_drone_coordinate_per_hub(self, drone: Drone) -> None:
         margin = 8
+        hub = self.__animation_state.occupying_hub[drone.id]
         if "-" not in hub:
             hb = self.__hubs[hub]
             x, y = hb.coordinate
@@ -146,14 +146,7 @@ class Visualizer:
             x, y = int(mid_x), int(mid_y)
         if drone.id > 9:
             margin += 3
-        pr.draw_circle(
-            x, y, 18, Helper.get_color(getrgb("black"))
-        )
-        name_coordinate = pr.Vector2(x - margin, y - 8)
-        pr.draw_text_ex(
-            font, f"D{drone.id}", name_coordinate,
-            16, 1, pr.WHITE
-        )
+        self.__animation_state.actual_coordinate[drone.id] = (x, y)
 
     def __draw_user_tip(self, font: pr.Font) -> None:
         rectangle = pr.Rectangle(5, 5, 300, 190)
@@ -203,15 +196,11 @@ class Visualizer:
                 for drone_id in drones:
                     drone = Helper.get_drone_by_id(self.__drones, drone_id)
                     self.__animation_state.occupying_hub[drone_id] = hub
-        if not self.__animation_state.turn:
-            self.__draw_drones(font)
         if not pause:
             self.__animation_state.turn += 1
-        else:
-            turn = self.__animation_state.turn
-            for drone in self.__drones:
-                hub = self.__animation_state.occupying_hub[drone.id]
-                self.__draw_drones_per_hub(hub, drone, font)
+        for drone in self.__drones:
+            self.__set_drone_coordinate_per_hub(drone)
+        self.__draw_drones(font)
 
     def __visual_life_cycle(self) -> None:
         font = pr.load_font("opsb.ttf")
