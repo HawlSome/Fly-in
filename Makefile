@@ -6,7 +6,7 @@
 #    By: varandri <varandri@student.42antananari    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/15 17:27:32 by varandri          #+#    #+#              #
-#    Updated: 2026/11/05 22:58:33 by varandri         ###   ########.fr        #
+#    Updated: 2026/11/23 00:14:40 by varandri         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,7 +14,7 @@ FLAKE8 = .venv/bin/flake8
 MYPY = .venv/bin/mypy
 
 run: install
-	@uv run python3 main.py maps/challenger/01*.txt
+	@uv run python3 -m cProfile -s cumtime main.py
 
 install:
 	@uv sync

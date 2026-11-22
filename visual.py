@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/22 22:22:57 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/23 00:05:04 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -169,7 +169,7 @@ class Visualizer(BaseModel):
         x, y = self.hubs[target].coordinate
         return float(x), float(y)
 
-    def L_step_drone(self, drone_id: int, target: str) -> bool:
+    def __step_drone(self, drone_id: int, target: str) -> bool:
         """Advance a drone one frame toward target; True once arrived."""
         state = self.__state
         if state.occupying_hub[drone_id] == target:
@@ -206,7 +206,7 @@ class Visualizer(BaseModel):
             all_done = True
             for hub, drone_ids in self.turn_track[state.turn].items():
                 for drone_id in drone_ids:
-                    if not self.L_step_drone(drone_id, hub):
+                    if not self.__step_drone(drone_id, hub):
                         all_done = False
             if all_done:
                 state.run_one_turn = False
