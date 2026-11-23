@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/23 23:42:34 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 00:27:45 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -158,6 +158,14 @@ class Visualizer(BaseModel):
             )
         pr.draw_rectangle_lines_ex(rectangle, 3.0, black)
 
+    def __draw_turn(self, font: pr.Font, max_turn: int) -> None:
+        black = Helper.get_color(getrgb("black"))
+        turn = self.__state.turn - 1
+        text = f"TURN : {turn} / {max_turn}"
+        pr.draw_text_ex(
+            font, text, pr.Vector2(14, 234), 18, 1, black
+        )
+
     def __goal(self, target: str) -> tuple[float, float]:
         """Return the screen position of a hub or of a connection middle."""
         if "-" in target:
@@ -210,7 +218,7 @@ class Visualizer(BaseModel):
                         all_done = False
             if all_done:
                 state.run_one_turn = False
-                if state.turn < last_turn:
+                if state.turn <= last_turn:
                     state.turn += 1
                 else:
                     state.paused = True
@@ -222,6 +230,7 @@ class Visualizer(BaseModel):
         pr.set_exit_key(rl.KEY_NULL)
         camera = pr.Camera2D()
         self.__init_camera(camera)
+        max_turn = max(self.turn_track.keys())
         while not pr.window_should_close():
             if pr.is_key_released(rl.KEY_ESCAPE):
                 break
@@ -252,6 +261,7 @@ class Visualizer(BaseModel):
             self.__animate_simulation(font)
             pr.end_mode_2d()
             self.__draw_user_tip(font)
+            self.__draw_turn(font, max_turn)
             pr.end_drawing()
         pr.unload_font(font)
 
