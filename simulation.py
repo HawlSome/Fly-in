@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/23 23:29:58 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/23 23:46:44 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -123,8 +123,8 @@ class Simulator:
         )
         return status
 
-    def __simulate(self) -> None:
-        """Simulate the drones fly."""
+    def __move_all_drones(self) -> None:
+        """Find all path for all drones and make them move."""
         first_drone = self.__drones[0]
         drones = self.__drones[1:]
         path = self.__path
@@ -153,10 +153,10 @@ class Simulator:
                 )
             self.__move_through_path(drone=drone, chosen_path=path)
 
-    def run_simulation(self) -> dict[int, Any]:
+    def track_drones_move(self) -> dict[int, Any]:
         """Run the simulation of the drones."""
         turn_track: dict[int, Any] = {}
-        self.__simulate()
+        self.__move_all_drones()
         max_turn = max(self.__turns.values())
         print(f"\nMax Turn: {max_turn}\n")
         for drone, moves in self.__drone_moves.items():
