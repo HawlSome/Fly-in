@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/23 22:15:26 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/23 23:29:58 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -29,7 +29,6 @@ class Simulator:
         self.__turns = {drone.id: 0 for drone in self.__drones}
         self.__starts = {drone.id: 0 for drone in self.__drones}
         self.__path = self.__path_finder.get_path(origin=self.__graph_start)
-        self.__valid_paths: list[tuple[int, int, list[str]]] = []
         self.__drone_moves: dict[int, list[tuple[str, int]]] = {
             drone.id: [] for drone in self.__drones
         }
@@ -133,8 +132,7 @@ class Simulator:
             raise PathError(
                 f"No Path leads to the end '{self.__graph_end.name}'."
             )
-        if self.__move_through_path(drone=first_drone, chosen_path=path):
-            self.__valid_paths.append((self.__starts[first_drone.id], ) + path)
+        self.__move_through_path(drone=first_drone, chosen_path=path)
         for drone in drones:
             self.__starts[drone.id] = max(self.__starts.values())
             path = self.__path_finder.get_path(
@@ -153,14 +151,7 @@ class Simulator:
                 status = self.__move_through_path(
                     drone=drone, chosen_path=path, check_mode=True
                 )
-            status = self.__move_through_path(drone=drone, chosen_path=path)
-            if (
-                ((self.__starts[first_drone.id], ) + path)
-                not in self.__valid_paths
-            ):
-                self.__valid_paths.append(
-                    (self.__starts[first_drone.id], ) + path
-                )
+            self.__move_through_path(drone=drone, chosen_path=path)
 
     def run_simulation(self) -> dict[int, Any]:
         """Run the simulation of the drones."""
