@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   simulation.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/23 17:37:23 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/23 22:15:26 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,7 +15,6 @@
 from classes import Drone, Hub
 from enums import HubType
 from pathfinder import PathFinder
-from copy import deepcopy
 from typing import Any
 from errors import CapacityError, PathError
 
@@ -88,10 +87,6 @@ class Simulator:
         self, drone: Drone, chosen_path: tuple[int, list[str]],
         check_mode: bool = False
     ) -> int:
-        original_tracks = {
-            name: (deepcopy(hub.hub_track), deepcopy(hub.link_track))
-            for name, hub in self.__hubs.items()
-        }
         self.__drone_moves[drone.id].clear()
         status = 1
         cost, path = chosen_path
@@ -107,7 +102,10 @@ class Simulator:
             past_hub = hub
             hub = self.__hubs[path[i]]
             try:
-                drone.move(origin=past_hub, dest=hub, turn=turn)
+                drone.move(
+                    origin=past_hub, dest=hub,
+                    turn=turn, test_mode=check_mode
+                )
             except CapacityError:
                 status = 0
                 break
@@ -121,7 +119,6 @@ class Simulator:
             i += 1
         if not status or check_mode:
             self.__turns[drone.id] = 0
-            self.__set_to_original_track(original_track=original_tracks)
         self.__set_start_hub_track(
             drone_id=drone.id, move_turn=self.__drone_moves[drone.id][:]
         )
