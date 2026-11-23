@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/07 23:24:06 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/23 17:40:06 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,7 +15,6 @@
 from classes import Hub, Drone
 from sys import maxsize
 import heapq
-from copy import deepcopy
 from typing import Any
 from errors import CapacityError
 
@@ -70,10 +69,6 @@ class PathFinder:
         hub_relaxation = {hub_name: (maxsize, minsize) for hub_name in hubs}
         hub_relaxation[origin.name] = (0, int(origin.priority))
         hub_to_visit = [(0, int(origin.priority), origin)]
-        original_hub_tracks = {
-            name: (deepcopy(hub.hub_track), deepcopy(hub.link_track))
-            for name, hub in hubs.items()
-        }
         if not origin.neighbor:
             raise ValueError(
                 f"start_hub '{origin.name}' has no forward link"
@@ -101,7 +96,8 @@ class PathFinder:
                     actual_turn = turn + start_cost
                     try:
                         self.__dummny_drone.move(
-                            origin=start, dest=nghbr, turn=actual_turn
+                            origin=start, dest=nghbr, turn=actual_turn,
+                            test_mode=True
                         )
                     except CapacityError:
                         continue
@@ -109,9 +105,6 @@ class PathFinder:
                     heapq.heappush(
                         hub_to_visit, (relax_cost, -relax_priority, nghbr)
                     )
-        self.__set_to_original_tracks(
-            hubs=hubs, original_tracks=original_hub_tracks
-        )
         dest_cost, _ = hub_relaxation[dest.name]
         if dest_cost == maxsize:
             return
