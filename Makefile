@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: varandri <varandri@student.42antananari    +#+  +:+       +#+         #
+#    By: varandri <varandri@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/15 17:27:32 by varandri          #+#    #+#              #
-#    Updated: 2026/11/23 00:14:40 by varandri         ###   ########.fr        #
+#    Updated: 2026/11/23 17:08:11 by varandri         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,7 +14,7 @@ FLAKE8 = .venv/bin/flake8
 MYPY = .venv/bin/mypy
 
 run: install
-	@uv run python3 -m cProfile -s cumtime main.py
+	@uv run python3 main.py
 
 install:
 	@uv sync
