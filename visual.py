@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/23 00:05:04 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/23 23:42:34 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -144,7 +144,7 @@ class Visualizer(BaseModel):
         lines = [
             "CTRL + '+'|'-': ZOOM",
             "ARROWS BUTTON: MOVE THE CAMERA",
-            "R: RESET THE CAMERA",
+            "R: RESET THE CAMERA POSITION",
             "SPACE: PAUSE / RESUME THE SIMULATION",
             "N: PLAY THE NEXT TURN",
             "CTRL + R: RESET THE SIMULATION",
@@ -231,7 +231,11 @@ class Visualizer(BaseModel):
                 not pr.is_key_down(rl.KEY_LEFT_CONTROL)
                 and pr.is_key_released(rl.KEY_R)
             ):
-                self.__init_camera(camera)
+                camera.offset = pr.Vector2(
+                    pr.get_render_width() / 2.0,
+                    pr.get_render_height() / 2.0
+                )
+                camera.target = pr.Vector2(self.__w / 2, self.__h / 2)
             if (
                 pr.is_key_down(rl.KEY_LEFT_CONTROL)
                 and pr.is_key_released(rl.KEY_R)
