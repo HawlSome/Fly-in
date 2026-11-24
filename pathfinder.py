@@ -7,12 +7,13 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 19:06:29 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:09:21 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A module that contains the Pathfinder class."""
 from pydantic import BaseModel, PrivateAttr, Field, ConfigDict
+from typing import Any
 from classes import Hub, Drone
 from sys import maxsize
 import heapq
@@ -27,6 +28,11 @@ class PathFinder(BaseModel):
     hubs: dict[str, Hub] = Field(...)
     __dummy_drone: Drone = PrivateAttr(default_factory=Drone)
     __path: tuple[int, list[str]] = PrivateAttr(default_factory=tuple)
+
+    def model_post_init(self, context: Any) -> None:
+        """Initialize the necessary attribute values of this model."""
+        self.__dummy_drone = Drone(id=0)
+        self.__path = (0, [])
 
     def __retrace_path(
         self, hub_relaxation: dict[str, tuple[int, int]],
