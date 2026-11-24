@@ -1,41 +1,61 @@
+#!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   map_selector.py                                      :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/07 17:53:00 by varandri            #+#    #+#            #
-#   Updated: 2026/11/08 07:27:35 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 17:25:06 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A module containing all that is concerning a map selector."""
+from typing import Any
 from pathlib import Path
 from os.path import isdir
 from InquirerPy import inquirer, get_style
 import pyfiglet
 from rich.console import Console
 from rich.text import Text
+from pydantic import BaseModel, ConfigDict, PrivateAttr
+from errors import MapDirNotFoundError, LevelNotFoundError, MapNotFoundError
 
 
-class MapSelector:
+class MapSelector(BaseModel):
     """A class that represents a map collector."""
 
-    def __init__(self) -> None:
-        """Initialize an instance of the actual class."""
-        root_map = Path("./maps")
-        self.__console = Console()
-        self.__map_levels = [
-            mp for mp in root_map.iterdir()
-            if isdir(mp)
-        ]
-        self.__maps = {
-            str(lvl).split("/")[-1]: [
-                mp for mp in lvl.glob('*')
-            ]
-            for lvl in self.__map_levels
-        }
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    __console: Console = PrivateAttr(default_factory=Console)
+    __map_levels: list[Path] = PrivateAttr(default_factory=list)
+    __maps: dict[str, list[Path]] = PrivateAttr(default_factory=dict)
+
+    def model_post_init(self, context: Any) -> None:
+        """Initialize the values of attributes after instanciation."""
+        root_map = Path('./maps')
+        try:
+            for mp in root_map.iterdir():
+                if isdir(mp):
+                    self.__map_levels.append(mp)
+            if not self.__map_levels:
+                raise LevelNotFoundError(
+                    "No level has been found inside 'maps/'"
+                )
+        except (FileNotFoundError, NotADirectoryError):
+            raise MapDirNotFoundError
+        try:
+            for lvl in self.__map_levels:
+                self.__maps[str(lvl).split("/")[-1]] = [
+                    mp for mp in lvl.glob('*')
+                ]
+                if not self.__maps[str(lvl).split("/")[-1]]:
+                    raise MapNotFoundError(
+                        f"The level '{str(lvl).split("/")[-1]}' "
+                        "has no maps inside it."
+                    )
+        except MapNotFoundError as e:
+            raise MapNotFoundError(e)
         self.__print_logo()
 
     def __clear_terminal(self) -> None:

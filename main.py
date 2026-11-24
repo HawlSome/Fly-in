@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 00:30:50 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 17:35:01 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -16,6 +16,7 @@ from parser import MainParser
 from simulation import Simulator
 from helper import Helper
 from visual import Visualizer
+from errors import MapDirNotFoundError, LevelNotFoundError, MapNotFoundError
 
 if __name__ == "__main__":
     try:
@@ -32,4 +33,14 @@ if __name__ == "__main__":
         print(
             f"[ERROR] - {e.__class__.__name__}: "
             "The programm stopped unexpectedly"
+        )
+    except (MapDirNotFoundError, LevelNotFoundError, MapNotFoundError) as e:
+        print(
+            f"[Error] - {e.__class__.__name__}: {e}\n"
+            "Make sure that the map respect this structure:\n"
+            "maps/\n"
+            "└── level_a/\n"
+            "  └── maps.txt\n"
+            "└── level_b/\n"
+            "..."
         )
