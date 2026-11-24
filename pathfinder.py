@@ -7,27 +7,26 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 18:53:56 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:06:29 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A module that contains the Pathfinder class."""
+from pydantic import BaseModel, PrivateAttr, Field, ConfigDict
 from classes import Hub, Drone
 from sys import maxsize
 import heapq
-from typing import Any
 from errors import CapacityError
 
 
-class PathFinder:
+class PathFinder(BaseModel):
     """A classs that represents the pathfinder."""
 
-    def __init__(self, dest: Hub, hubs: dict[str, Hub]) -> None:
-        """Initialize the instance of this class."""
-        self.__dummny_drone = Drone(id=0)
-        self.__dest = dest
-        self.__hubs = hubs
-        self.__path: tuple[int, list[str]] = (0, [])
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    dest: Hub = Field(...)
+    hubs: dict[str, Hub] = Field(...)
+    __dummy_drone: Drone = PrivateAttr(default_factory=Drone)
+    __path: tuple[int, list[str]] = PrivateAttr(default_factory=tuple)
 
     def __retrace_path(
         self, hub_relaxation: dict[str, tuple[int, int]],
@@ -40,7 +39,7 @@ class PathFinder:
             actual_cost, actual_priority = hub_relaxation.pop(hub.name)
             prev_hub: Hub | None = None
             for name, _ in hub.neighbor.items():
-                prev = self.__hubs[name]
+                prev = self.hubs[name]
                 if prev.name not in hub_relaxation:
                     continue
                 if (
@@ -87,7 +86,7 @@ class PathFinder:
                 ):
                     actual_turn = turn + start_cost
                     try:
-                        self.__dummny_drone.move(
+                        self.__dummy_drone.move(
                             origin=start, dest=nghbr, turn=actual_turn,
                             test_mode=True
                         )
@@ -106,7 +105,7 @@ class PathFinder:
     def get_path(self, *, origin: Hub, turn: int = 0) -> tuple[int, list[str]]:
         """Return the paths found."""
         self.__dijkstra(
-            hubs=self.__hubs, origin=origin,
-            dest=self.__dest, turn=turn
+            hubs=self.hubs, origin=origin,
+            dest=self.dest, turn=turn
         )
         return self.__path

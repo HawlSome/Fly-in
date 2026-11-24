@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 18:40:24 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:03:29 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -128,7 +128,7 @@ class Hub(BaseModel):
 class Drone(BaseModel):
     """A class representing the MetaData of an Hub."""
 
-    id: int = Field(...)
+    id: int = Field(default=0)
 
     def move(
         self, *, origin: Hub, dest: Hub,
