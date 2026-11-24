@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   parser.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/23 17:41:13 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 18:33:19 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A Module containing all the Parser Classes for the project."""
+from pydantic import BaseModel, ConfigDict, PrivateAttr
 from map_selector import MapSelector
 from pathlib import Path
 from typing import Any
@@ -21,14 +22,16 @@ import re
 from json import loads
 
 
-class MapDict:
+class MapDict(BaseModel):
     """A Top Parser that transform the map into a list of dict."""
 
-    def __init__(self) -> None:
-        """Initialize the FileParser Class."""
-        maps = MapSelector().select_map()
-        self.__map = maps
-        self.__parsed_map: list[dict[str, Any]] = []
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    __map: Path = PrivateAttr(default_factory=Path)
+    __parsed_map = PrivateAttr(default_factory=list)
+
+    def model_post_init(self, context: Any) -> None:
+        """"Initialize the attributes values after instanciation."""
+        self.__map = MapSelector().select_map()
         self.__parse_file()
 
     def __trim_comments(self, line: str) -> str:
@@ -165,28 +168,34 @@ class MapDict:
         return self.__parsed_map
 
 
-class MainParser:
+class MainParser(BaseModel):
     """A Top Parser that a Json_File representation of the map."""
 
-    def __init__(self) -> None:
-        """Initialize the instance of the actual class."""
+    __map_dict: list[dict[str, Any]] = PrivateAttr(default_factory=list)
+    __nb_drones: int = PrivateAttr()
+    __hubs: dict[str, Hub] = PrivateAttr(default_factory=dict)
+    __drones: list[Drone] = PrivateAttr(default_factory=list)
+
+    def model_post_init(self, context: Any) -> None:
+        """Initialize the attribute values after the instanciation"""
         self.__map_dict = MapDict().parse_map_dict()
-        self.__nb_drones: int
-        self.__hubs: dict[str, Hub] = {}
-        self.__drones: list[Drone] = []
         self.__store_dicts()
+        if not 0 < self.__nb_drones <= 1000:
+            raise ValueError(
+                "The nbr_drones should be 0 < nbr_drones <= 1000"
+            )
         self.__init_drones()
 
     def __store_dicts(self) -> None:
         dicts = self.__map_dict
-        if dicts and not dicts[0].get("nb_drones"):
+        if dicts and dicts[0].get("nb_drones") is None:
             raise ValueError(
                 "The first line should start with the"
                 " definition of numbers of drones."
             )
         while self.__map_dict:
             dct = self.__map_dict.pop(0)
-            if dct.get("nb_drones"):
+            if dct.get("nb_drones") is not None:
                 self.__nb_drones = dct["nb_drones"]
             elif dct.get("name"):
                 self.__store_hubs(dct)
