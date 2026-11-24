@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 00:27:45 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:36:51 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -64,7 +64,7 @@ class Visualizer(BaseModel):
     __h: int = PrivateAttr(default=0)
     __state: AnimationState = PrivateAttr(default_factory=AnimationState)
 
-    def model_post_init(self, __context: Any) -> None:
+    def model_post_init(self, ___: Any) -> None:
         """Read the monitor size and build the animation state."""
         monitor = get_monitors()[0]
         self.__w = monitor.width

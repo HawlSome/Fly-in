@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 18:33:19 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:36:51 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -29,7 +29,7 @@ class MapDict(BaseModel):
     __map: Path = PrivateAttr(default_factory=Path)
     __parsed_map = PrivateAttr(default_factory=list)
 
-    def model_post_init(self, context: Any) -> None:
+    def model_post_init(self, _: Any) -> None:
         """"Initialize the attributes values after instanciation."""
         self.__map = MapSelector().select_map()
         self.__parse_file()
@@ -176,7 +176,7 @@ class MainParser(BaseModel):
     __hubs: dict[str, Hub] = PrivateAttr(default_factory=dict)
     __drones: list[Drone] = PrivateAttr(default_factory=list)
 
-    def model_post_init(self, context: Any) -> None:
+    def model_post_init(self, _: Any) -> None:
         """Initialize the attribute values after the instanciation"""
         self.__map_dict = MapDict().parse_map_dict()
         self.__store_dicts()

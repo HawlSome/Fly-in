@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 19:31:03 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:36:21 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -31,7 +31,7 @@ class Simulator(BaseModel):
         default_factory=dict
     )
 
-    def model_post_init(self, context: Any) -> None:
+    def model_post_init(self, _: Any) -> None:
         """Initialize the necessary attribute values of this model."""
         self.__starts = {drone.id: 0 for drone in self.drones}
         self.__path = self.__path_finder.get_path(origin=self.__graph_start)

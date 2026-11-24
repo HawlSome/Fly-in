@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/07 17:53:00 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 17:25:06 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:36:51 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -31,7 +31,7 @@ class MapSelector(BaseModel):
     __map_levels: list[Path] = PrivateAttr(default_factory=list)
     __maps: dict[str, list[Path]] = PrivateAttr(default_factory=dict)
 
-    def model_post_init(self, context: Any) -> None:
+    def model_post_init(self, _: Any) -> None:
         """Initialize the values of attributes after instanciation."""
         root_map = Path('./maps')
         try:
