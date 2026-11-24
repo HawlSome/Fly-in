@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 19:09:21 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:25:00 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -94,7 +94,7 @@ class PathFinder(BaseModel):
                     try:
                         self.__dummy_drone.move(
                             origin=start, dest=nghbr, turn=actual_turn,
-                            test_mode=True
+                            check_mode=True
                         )
                     except CapacityError:
                         continue
