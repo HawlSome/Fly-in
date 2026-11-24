@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 19:03:29 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:25:00 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -132,7 +132,7 @@ class Drone(BaseModel):
 
     def move(
         self, *, origin: Hub, dest: Hub,
-        turn: int, test_mode: bool = False
+        turn: int, check_mode: bool = False
     ) -> None:
         """Move the actual drone from origin hub to a destinated hub."""
         from errors import CapacityError
@@ -154,11 +154,11 @@ class Drone(BaseModel):
                 raise CapacityError(
                     f"The link from {origin.name}-{dest.name} is already full."
                 )
-            if not test_mode:
+            if not check_mode:
                 origin.link_track[dest.name][i] += 1
         if dest.hub_track[turn_to_dest] + 1 > dest.metadata.max_drones:
             raise CapacityError(
                 f"The hub '{dest.name}' has already max dones."
             )
-        if not test_mode:
+        if not check_mode:
             dest.hub_track[turn_to_dest] += 1
