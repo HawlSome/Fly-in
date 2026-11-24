@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 19:25:00 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:36:51 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -50,7 +50,7 @@ class Hub(BaseModel):
     hub_track: dict[int, int] = Field(default={})
     link_track: dict[str, dict[int, int]] = Field(default={})
 
-    def model_post_init(self, context: Any) -> None:
+    def model_post_init(self, _: Any) -> None:
         """Initialize necessary attribute values of this model."""
         def move_cost_setter() -> None:
             """Initialize the move cost of the current Hub."""
