@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 19:51:16 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 20:11:16 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,6 +17,7 @@ from simulation import Simulator
 from helper import Helper
 from visual import Visualizer
 from errors import MapDirNotFoundError, LevelNotFoundError, MapNotFoundError
+from pydantic import ValidationError
 
 if __name__ == "__main__":
     try:
@@ -51,3 +52,8 @@ if __name__ == "__main__":
             f"[ERROR] - {e.__class__.__name__}: "
             f"{name} has no permission to be opened."
         )
+    except ValidationError as ve:
+        for error in ve.errors():
+            print(
+                f"[ERROR] - {error["type"]}: {error["msg"].split(", ", 1)[-1]}"
+            )
