@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 20:11:16 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 20:14:42 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -35,7 +35,10 @@ if __name__ == "__main__":
             f"[ERROR] - {e.__class__.__name__}: "
             "The programm stopped unexpectedly"
         )
-    except (MapDirNotFoundError, LevelNotFoundError, MapNotFoundError) as e:
+    except (
+        MapDirNotFoundError, LevelNotFoundError,
+        MapNotFoundError, IsADirectoryError
+    ) as e:
         print(
             f"[Error] - {e.__class__.__name__}: {e}\n"
             "Make sure that the map respect this structure:\n"
