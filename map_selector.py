@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/07 17:53:00 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 19:36:51 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:43:10 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -52,7 +52,7 @@ class MapSelector(BaseModel):
                 if not self.__maps[str(lvl).split("/")[-1]]:
                     raise MapNotFoundError(
                         f"The level '{str(lvl).split("/")[-1]}' "
-                        "has no maps inside it."
+                        "has no maps inside it or cant be opened."
                     )
         except MapNotFoundError as e:
             raise MapNotFoundError(e)

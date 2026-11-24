@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 17:35:01 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 19:48:36 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -42,5 +42,12 @@ if __name__ == "__main__":
             "└── level_a/\n"
             "  └── maps.txt\n"
             "└── level_b/\n"
-            "..."
+            "...\n"
+            "And make sure that each file/directory has the right persmission."
+        )
+    except PermissionError as e:
+        name = str(e).split(":")[-1]
+        print(
+            f"[ERROR] - {e.__class__.__name__}: "
+            f"{name} has no permission to be opened."
         )
