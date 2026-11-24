@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   pathfinder.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/23 17:41:08 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/24 18:53:56 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -53,14 +53,6 @@ class PathFinder:
                 break
             hub = prev_hub
         return path
-
-    def __set_to_original_tracks(
-        self, *, hubs: dict[str, Hub], original_tracks: dict[str, Any]
-    ) -> None:
-        for name, hub in hubs.items():
-            hub_track, link_track = original_tracks[name]
-            hub.hub_track = hub_track
-            hub.link_track = link_track
 
     def __dijkstra(
         self, *, hubs: dict[str, Hub], origin: Hub, dest: Hub, turn: int = 0
