@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/07 17:53:00 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 12:32:32 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 13:51:12 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -21,6 +21,7 @@ from rich.console import Console
 from rich.text import Text
 from pydantic import BaseModel, ConfigDict, PrivateAttr
 from errors import MapDirNotFoundError, LevelNotFoundError, MapNotFoundError
+import sys
 
 
 class MapSelector(BaseModel):
@@ -85,7 +86,7 @@ class MapSelector(BaseModel):
                 style=style
             ).execute()
             if level_choice == "exit":
-                exit()
+                sys.exit()
             map_choices = {
                 str(mp.name).split('.')[0]: mp
                 for mp in self.__maps[level_choice]
@@ -101,7 +102,7 @@ class MapSelector(BaseModel):
                 self.__print_logo()
                 continue
             if map_select == "exit":
-                exit()
+                sys.exit()
             selected = True
         print()
         self.__console.print("—" * 50, justify="center")
