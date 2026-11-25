@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   map_selector.py                                      :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/07 17:53:00 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 19:43:10 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 12:32:32 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -55,7 +55,7 @@ class MapSelector(BaseModel):
                         "has no maps inside it or cant be opened."
                     )
         except MapNotFoundError as e:
-            raise MapNotFoundError(e)
+            raise MapNotFoundError(str(e))
         self.__print_logo()
 
     def __clear_terminal(self) -> None:
