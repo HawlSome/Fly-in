@@ -7,16 +7,14 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 14:18:53 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 16:18:58 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A Module containing every classes used in the project."""
 from typing import Any
 from enums import ZoneType, HubType
-from pydantic import (
-    BaseModel, Field, model_validator, ConfigDict, field_serializer
-)
+from pydantic import BaseModel, Field, model_validator, ConfigDict
 from sys import maxsize
 from PIL.ImageColor import getrgb
 
@@ -109,20 +107,6 @@ class Hub(BaseModel):
         except Exception:
             r, g, b, *_ = getrgb("black")
         return r, g, b
-
-    @field_serializer("neighbor")
-    def serialize_connections(
-        self,
-        connections: list[tuple["Hub", int]],
-    ) -> list[dict[str, str | int]]:
-        """Serialize the actual model for the model_dump() ."""
-        return [
-            {
-                "hub": hub.name,
-                "Link_capacity": capacity,
-            }
-            for hub, capacity in connections
-        ]
 
 
 class Drone(BaseModel):
