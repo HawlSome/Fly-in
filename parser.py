@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 12:34:11 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 14:17:40 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -30,7 +30,7 @@ class MapDict(BaseModel):
     __parsed_map: list[dict[str, Any]] = PrivateAttr(default_factory=list)
 
     def model_post_init(self, _: Any) -> None:
-        """Initialize the attributes values after instanciation."""
+        """Initialize necessary attribute values of this model."""
         self.__map = MapSelector().select_map()
         self.__parse_file()
 
@@ -42,6 +42,7 @@ class MapDict(BaseModel):
         return line[:end].strip().strip('\n')
 
     def __get_metadata(self, metadata: str) -> dict[str, Any]:
+        """Convert bracketed key-value metadata text into a dictionary."""
         metadata = "{" + metadata.replace(" ", ", ") + "}"
         metadata = re.sub(
             r"(\w+)=(\w+)",
@@ -52,6 +53,7 @@ class MapDict(BaseModel):
         return metadata_dict
 
     def __get_drone_numbers(self, line: str) -> dict[str, str]:
+        """Parse and validate the drone count declaration."""
         drone_numbers: dict[str, Any] = {}
         pattern = re.compile(
             r"^nb_drones:\s?(?P<nb_drones>(\+?)\d+)$"
@@ -64,6 +66,7 @@ class MapDict(BaseModel):
         return drone_numbers
 
     def __get_hub(self, line: str) -> dict[str, Any]:
+        """Parse a hub declaration into a dictionary."""
         hub: dict[str, Any] = {}
         pattern = re.compile(
             r"^(?P<type>hub|start_hub|end_hub):\s{1}"
@@ -83,6 +86,7 @@ class MapDict(BaseModel):
         return hub
 
     def __get_connection(self, line: str) -> dict[str, Any]:
+        """Parse a hub connection declaration into a dictionary."""
         connection: dict[str, Any] = {}
         pattern = re.compile(
             r"^connection:\s{0,}"
@@ -177,7 +181,7 @@ class MainParser(BaseModel):
     __drones: list[Drone] = PrivateAttr(default_factory=list)
 
     def model_post_init(self, _: Any) -> None:
-        """Initialize the attribute values after the instanciation."""
+        """Initialize necessary attribute values of this model."""
         self.__map_dict = MapDict().parse_map_dict()
         self.__store_dicts()
         if not 0 < self.__nb_drones <= 1000:
@@ -187,6 +191,7 @@ class MainParser(BaseModel):
         self.__init_drones()
 
     def __store_dicts(self) -> None:
+        """Store parsed drone, hub, and connection dictionaries."""
         dicts = self.__map_dict
         if dicts and dicts[0].get("nb_drones") is None:
             raise ValueError(
@@ -203,6 +208,7 @@ class MainParser(BaseModel):
                 self.__connect_hubs(dct)
 
     def __store_hubs(self, hub: dict[str, Any]) -> None:
+        """Validate and store a parsed hub in the hub collection."""
         from enums import ZoneType
         if hub["metadata"].get("zone"):
             hub["metadata"]["zone"] = (
@@ -217,6 +223,7 @@ class MainParser(BaseModel):
         )
 
     def __connect_hubs(self, connection: dict[str, Any]) -> None:
+        """Create a bidirectional hub connection from parsed data."""
         from classes import ConnectionMetadata
         hubs = self.__hubs
         hub_a, hub_b, metadata = connection.values()
@@ -237,6 +244,7 @@ class MainParser(BaseModel):
         stored_hub_b.neighbor[stored_hub_a.name] = link_capacity
 
     def __init_drones(self) -> None:
+        """Initialize the configured number of drones."""
         for i in range(self.__nb_drones):
             drone = Drone(id=i + 1)
             self.__drones.append(drone)

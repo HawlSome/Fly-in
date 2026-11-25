@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   visual.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 16:54:22 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 19:36:51 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 14:10:59 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -65,13 +65,14 @@ class Visualizer(BaseModel):
     __state: AnimationState = PrivateAttr(default_factory=AnimationState)
 
     def model_post_init(self, ___: Any) -> None:
-        """Read the monitor size and build the animation state."""
+        """Initialize necessary attribute values of this model."""
         monitor = get_monitors()[0]
         self.__w = monitor.width
         self.__h = monitor.height
         self.__state = AnimationState.from_simulation(self.hubs, self.drones)
 
     def __init_camera(self, camera: pr.Camera2D) -> None:
+        """Initialize the 2D camera position, rotation, and zoom."""
         camera.offset = pr.Vector2(
             pr.get_render_width() / 2.0,
             pr.get_render_height() / 2.0
@@ -81,6 +82,7 @@ class Visualizer(BaseModel):
         camera.zoom = 1.0
 
     def __camera_move(self, camera: pr.Camera2D) -> None:
+        """Move the camera according to the arrow-key controls."""
         camera_speed = 5
         if pr.is_key_down(rl.KEY_LEFT):
             camera.target.x -= camera_speed
@@ -92,6 +94,7 @@ class Visualizer(BaseModel):
             camera.target.y += camera_speed
 
     def __camera_zoom(self, camera: pr.Camera2D) -> None:
+        """Zoom the camera in or out using the Control and plus/minus keys."""
         if not pr.is_key_down(rl.KEY_LEFT_CONTROL):
             return
         if pr.is_key_pressed(rl.KEY_EQUAL):
@@ -101,6 +104,7 @@ class Visualizer(BaseModel):
         camera.zoom = max(0.1, min(camera.zoom, 10.0))
 
     def __draw_links(self) -> None:
+        """Draw each unique connection between two hubs."""
         done: set[frozenset[str]] = set()
         for hub_name, hub in self.hubs.items():
             for nghb_name in hub.neighbor:
@@ -116,6 +120,7 @@ class Visualizer(BaseModel):
                 done.add(link)
 
     def __draw_hubs(self, font: pr.Font) -> None:
+        """Draw hubs and their names on the visualization."""
         size = 35
         for hub in self.hubs.values():
             x, y = hub.coordinate
@@ -129,6 +134,7 @@ class Visualizer(BaseModel):
             )
 
     def __draw_drones(self, font: pr.Font) -> None:
+        """Draw each drone at its current animated position."""
         black = Helper.get_color(getrgb("black"))
         for drone in self.drones:
             x, y = self.__state.actual_coordinate[drone.id]
@@ -140,6 +146,7 @@ class Visualizer(BaseModel):
             )
 
     def __draw_user_tip(self, font: pr.Font) -> None:
+        """Draw the keyboard-control instructions panel."""
         black = Helper.get_color(getrgb("black"))
         lines = [
             "CTRL + '+'|'-': ZOOM",
@@ -159,6 +166,7 @@ class Visualizer(BaseModel):
         pr.draw_rectangle_lines_ex(rectangle, 3.0, black)
 
     def __draw_turn(self, font: pr.Font, max_turn: int) -> None:
+        """Draw the current and final turn counters."""
         black = Helper.get_color(getrgb("black"))
         turn = self.__state.turn - 1
         text = f"TURN : {turn} / {max_turn}"
@@ -199,6 +207,7 @@ class Visualizer(BaseModel):
         return False
 
     def __animate_simulation(self, font: pr.Font) -> None:
+        """Advance or pause the drone animation according to turn controls."""
         state = self.__state
         last_turn = max(self.turn_track.keys())
 
@@ -225,6 +234,7 @@ class Visualizer(BaseModel):
         self.__draw_drones(font)
 
     def __visual_life_cycle(self) -> None:
+        """Run the visualization window and handle each render-frame update."""
         font = pr.load_font("opsb.ttf")
         pr.set_target_fps(120)
         pr.set_exit_key(rl.KEY_NULL)

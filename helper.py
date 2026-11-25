@@ -6,11 +6,12 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/18 14:01:36 by varandri            #+#    #+#            #
-#   Updated: 2026/11/20 19:16:14 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 14:00:47 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-"""A module that contains all needed methods accross the project."""
+"""Provide shared coordinate, hub, drone, and color utilities."""
+
 from classes import Hub, Drone
 from enums import HubType
 

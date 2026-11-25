@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 13:21:55 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 14:10:49 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -32,7 +32,7 @@ class Simulator(BaseModel):
     )
 
     def model_post_init(self, _: Any) -> None:
-        """Initialize the necessary attribute values of this model."""
+        """Initialize necessary attribute values of this model."""
         self.__starts = {drone.id: 0 for drone in self.drones}
         self.__path = self.__path_finder.get_path(origin=self.__graph_start)
         self.__drone_moves: dict[int, list[tuple[str, int]]] = {
@@ -68,6 +68,7 @@ class Simulator(BaseModel):
         self, *, move_turn: list[tuple[str, int]],
         drone_id: int
     ) -> None:
+        """Record how long a drone occupies the start hub."""
         for hub, turn in move_turn:
             if "-" in hub:
                 continue
@@ -84,6 +85,7 @@ class Simulator(BaseModel):
         self, drone: Drone, chosen_path: tuple[int, list[str]],
         check_mode: bool = False
     ) -> int:
+        """Move or capacity-check a drone along a chosen path."""
         self.__drone_moves[drone.id].clear()
         status = 1
         cost, path = chosen_path

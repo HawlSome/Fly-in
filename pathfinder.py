@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 12:34:36 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 14:10:38 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -30,7 +30,7 @@ class PathFinder(BaseModel):
     __path: tuple[int, list[str]] = PrivateAttr()
 
     def model_post_init(self, _: Any) -> None:
-        """Initialize the necessary attribute values of this model."""
+        """Initialize necessary attribute values of this model."""
         self.__dummy_drone = Drone(id=0)
         self.__path = (0, [])
 
@@ -38,6 +38,7 @@ class PathFinder(BaseModel):
         self, hub_relaxation: dict[str, tuple[int, int]],
         dest: Hub
     ) -> list[str]:
+        """Reconstruct a hub-name path from relaxation data."""
         path: list[str] = []
         hub: Hub = dest
         while hub_relaxation:
@@ -62,6 +63,7 @@ class PathFinder(BaseModel):
     def __dijkstra(
         self, *, hubs: dict[str, Hub], origin: Hub, dest: Hub, turn: int = 0
     ) -> None:
+        """Find a capacity-aware path from origin to destination."""
         minsize = -maxsize
         hub_relaxation = {hub_name: (maxsize, minsize) for hub_name in hubs}
         hub_relaxation[origin.name] = (0, int(origin.priority))

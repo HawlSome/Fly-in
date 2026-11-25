@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/07 17:53:00 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 13:51:12 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 14:10:21 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -33,7 +33,7 @@ class MapSelector(BaseModel):
     __maps: dict[str, list[Path]] = PrivateAttr(default_factory=dict)
 
     def model_post_init(self, _: Any) -> None:
-        """Initialize the values of attributes after instanciation."""
+        """Initialize necessary attribute values of this model."""
         root_map = Path('./maps')
         try:
             for mp in root_map.iterdir():
@@ -52,7 +52,7 @@ class MapSelector(BaseModel):
                 ]
                 if not self.__maps[str(lvl).split("/")[-1]]:
                     raise MapNotFoundError(
-                        f"The level '{str(lvl).split("/")[-1]}' "
+                        f"The level '{str(lvl).split('/')[-1]}' "
                         "has no maps inside it or cant be opened."
                     )
         except MapNotFoundError as e:
@@ -60,9 +60,11 @@ class MapSelector(BaseModel):
         self.__print_logo()
 
     def __clear_terminal(self) -> None:
+        """Clear all content currently displayed in the terminal."""
         self.__console.clear()
 
     def __print_logo(self) -> None:
+        """Clear the terminal and display the application logo."""
         self.__clear_terminal()
         logo = pyfiglet.figlet_format("FLY-IN", font="ansi_shadow")
         self.__console.print(
