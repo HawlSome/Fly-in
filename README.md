@@ -170,11 +170,11 @@ Finally, `track_drones_move()` groups all positions by turn and prints them in t
 - `MainParser` builds validated pydantic `Hub`, `HubMetadata`, `ConnectionMetadata` and `Drone` objects and wires the bidirectional connections.
 ### Complexity and memory
  
-Let `V` be the number of zones, `E` the number of connections, `D` the number of drones and `T` the number of departure delays tried per drone.
+Let `V` be the number of zones, `E` the number of connections, `D` the number of drones and `P`the length of the path.
  
 - One Dijkstra run: `O((V + E) log V)` (each edge relaxation also does an `O(cost)` capacity check).
-- Whole simulation: roughly `O(D · T · (V + E) log V)`.
-- Memory: `O(V + E)` for the graph plus `O(D · path_length)` for the reservation tables and recorded moves.
+- Whole simulation: roughly `O(D · P · (V + E) log V)`.
+- Memory: `O(V + E)` for the graph plus `O(D · P)` for the reservation tables and recorded moves.
 - Paths are **recomputed** for each drone (they depend on previous reservations), not cached.
 ### Limitations
  
