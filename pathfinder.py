@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   pathfinder.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 19:36:51 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 12:34:36 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -27,7 +27,7 @@ class PathFinder(BaseModel):
     dest: Hub = Field(...)
     hubs: dict[str, Hub] = Field(...)
     __dummy_drone: Drone = PrivateAttr(default_factory=Drone)
-    __path: tuple[int, list[str]] = PrivateAttr(default_factory=tuple)
+    __path: tuple[int, list[str]] = PrivateAttr()
 
     def model_post_init(self, _: Any) -> None:
         """Initialize the necessary attribute values of this model."""
