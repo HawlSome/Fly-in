@@ -47,7 +47,7 @@ The project contains:
 make run (run `install` automatically)
 ```
  
-The program looks for maps in a `maps/` directory with this structure:
+The program looks for maps in a `maps/` directory with strictly this structure:
  
 ```
 maps/
@@ -194,7 +194,11 @@ The visualizer is a raylib window that renders the network and animates the dron
 ## Resources
  
 ### References
- 
+- *[InquererPy](https://pypi.org/project/inquirer/)* — brief documentation of the usage of InquererPy
+- *[regex W3School](https://www.w3schools.com/python/python_regex.asp)* — regex documentation
+- *[dijkstra](https://www.w3schools.com/dsa/dsa_algo_graphs_dijkstra.php)* — Dijkstra Algorithm explanation
+- *[raylib tutorial](https://www.youtube.com/watch?v=UoAsDlUwjy0)* — raylib video tutorial
+- *[raylib](https://www.raylib.com/)* — raylib documentation and examples
 
 ### Use of AI
 
