@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   simulation.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 19:36:21 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 13:21:55 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -25,7 +25,7 @@ class Simulator(BaseModel):
 
     drones: list[Drone] = Field(...)
     hubs: dict[str, Hub] = Field(...)
-    __path: tuple[int, list[str]] = PrivateAttr(default_factory=tuple)
+    __path: tuple[int, list[str]] = PrivateAttr()
     __starts: dict[int, int] = PrivateAttr(default_factory=dict)
     __drone_moves: dict[int, list[tuple[str, int]]] = PrivateAttr(
         default_factory=dict
@@ -128,6 +128,7 @@ class Simulator(BaseModel):
             )
         self.__move_through_path(drone=first_drone, chosen_path=path)
         for drone in drones:
+            start_path: dict[int, tuple[int, list[str]]] = {}
             self.__starts[drone.id] = max(self.__starts.values())
             path = self.__path_finder.get_path(
                     origin=self.__graph_start, turn=self.__starts[drone.id]
@@ -135,6 +136,9 @@ class Simulator(BaseModel):
             status = self.__move_through_path(
                 drone=drone, chosen_path=path, check_mode=True
             )
+            if status:
+                start_path[self.__starts[drone.id]] = path
+            status = False
             while not status:
                 self.__starts[drone.id] += 1
                 path = self.__path_finder.get_path(
@@ -145,6 +149,14 @@ class Simulator(BaseModel):
                 status = self.__move_through_path(
                     drone=drone, chosen_path=path, check_mode=True
                 )
+            start_path[self.__starts[drone.id]] = path
+            chosen_start_path = min(
+                start_path, key=lambda x: (
+                    start_path[x][0] + x, x
+                )
+            )
+            path = start_path[chosen_start_path]
+            self.__starts[drone.id] = chosen_start_path
             self.__move_through_path(drone=drone, chosen_path=path)
 
     def track_drones_move(self) -> dict[int, Any]:
