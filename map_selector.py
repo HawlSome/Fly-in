@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/07 17:53:00 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 14:10:21 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 15:54:30 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -90,7 +90,7 @@ class MapSelector(BaseModel):
             if level_choice == "exit":
                 sys.exit()
             map_choices = {
-                str(mp.name).split('.')[0]: mp
+                str(mp.name).rsplit('.', 1)[0]: mp
                 for mp in self.__maps[level_choice]
             }
             map_select = inquirer.select(
