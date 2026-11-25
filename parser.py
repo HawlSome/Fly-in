@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 14:17:40 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 15:29:20 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -150,8 +150,9 @@ class MapDict(BaseModel):
                         raise ValueError(
                             f"\n[line] {line}\n"
                             f"'the coordinate {h_coordinate}' is already used"
-                            "by another Hub"
+                            "by another Hub."
                         )
+                    coordinates.append(h_coordinate)
                     names.append(name)
                     if h_type in ("start_hub", "end_hub"):
                         types.append(h_type)
