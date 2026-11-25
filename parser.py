@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   parser.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 20:12:14 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/25 12:34:11 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -27,7 +27,7 @@ class MapDict(BaseModel):
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
     __map: Path = PrivateAttr(default_factory=Path)
-    __parsed_map = PrivateAttr(default_factory=list)
+    __parsed_map: list[dict[str, Any]] = PrivateAttr(default_factory=list)
 
     def model_post_init(self, _: Any) -> None:
         """Initialize the attributes values after instanciation."""
