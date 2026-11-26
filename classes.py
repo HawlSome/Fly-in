@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/26 18:42:26 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/26 20:08:38 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -23,14 +23,14 @@ class HubMetadata(BaseModel):
 
     zone: ZoneType = Field(default=ZoneType.NORMAL)
     color: str | None = Field(default=None)
-    max_drones: int = Field(default=1)
+    max_drones: int = Field(default=1, ge=0, le=1000)
     model_config = ConfigDict(extra="forbid")
 
 
 class ConnectionMetadata(BaseModel):
     """A class representing the MetaData of a Hub Connection."""
 
-    max_link_capacity: int = Field(default=1)
+    max_link_capacity: int = Field(default=1, ge=0, le=1000)
     model_config = ConfigDict(extra="forbid")
 
 
@@ -39,8 +39,8 @@ class Hub(BaseModel):
 
     name: str = Field(min_length=1)
     type: HubType = Field(...)
-    x: int = Field(...)
-    y: int = Field(...)
+    x: int = Field(le=100, ge=-100)
+    y: int = Field(le=100, ge=-100)
     move_cost: int = Field(default=0)
     neighbor: dict[str, int] = Field(default={})
     metadata: HubMetadata = Field(...)

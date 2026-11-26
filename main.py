@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/26 15:55:47 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/26 20:17:04 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -60,3 +60,13 @@ if __name__ == "__main__":
             print(
                 f"[ERROR] - {error["type"]}: {error["msg"].split(", ", 1)[-1]}"
             )
+            if "[ERROR line]" in error["msg"]:
+                print(
+                    "\nExpected formats:\n"
+                    "  - hub_type(hub|start_hub|end_hub): hub_name(string)"
+                    " x(int: -100<= number <= 100) y(int: -100<= number <="
+                    " 100) [color=value max_drone=value(int: 0 <= a <= 1000)"
+                    " zone=value(restricted|priority|normal|blocked)]\n"
+                    "  - connection: hub_name(string)-hub_name(string) "
+                    "[max_link_capacity=value(int: 0 <= a <= 1000)]"
+                )

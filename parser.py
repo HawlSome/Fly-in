@@ -7,12 +7,12 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/26 18:47:52 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/26 20:22:33 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A Module containing all the Parser Classes for the project."""
-from pydantic import BaseModel, ConfigDict, PrivateAttr
+from pydantic import BaseModel, ConfigDict, PrivateAttr, ValidationError
 from map_selector import MapSelector
 from pathlib import Path
 from typing import Any
@@ -27,7 +27,7 @@ class MapDict(BaseModel):
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
     __map: Path = PrivateAttr(default_factory=Path)
-    __parsed_map: list[dict[str, Any]] = PrivateAttr(default_factory=list)
+    __parsed_map: dict[str, dict[str, Any]] = PrivateAttr(default_factory=dict)
 
     def model_post_init(self, _: Any) -> None:
         """Initialize necessary attribute values of this model."""
@@ -60,7 +60,9 @@ class MapDict(BaseModel):
         )
         match_line = pattern.fullmatch(line)
         if not match_line:
-            raise ValueError(f"The line --{line}-- has an invalid syntax.")
+            raise ValueError(
+                "Invalid Syntax found\n"
+                f"[ERROR line] {line}")
         drone_numbers = match_line.groupdict()
         drone_numbers["nb_drones"] = int(drone_numbers["nb_drones"])
         return drone_numbers
@@ -77,12 +79,20 @@ class MapDict(BaseModel):
         )
         match_line = pattern.fullmatch(line)
         if not match_line:
-            raise ValueError(f"The line --{line}-- has an invalid syntax.")
+            raise ValueError(
+                "Invalid Syntax found\n"
+                f"[ERROR line] {line}")
         hub = match_line.groupdict()
         metadata = hub["metadata"]
         hub["metadata"] = {}
         if metadata:
-            hub["metadata"] = self.__get_metadata(metadata)
+            try:
+                hub["metadata"] = self.__get_metadata(metadata)
+            except Exception:
+                raise ValueError(
+                    "Invalid Syntax found.\n"
+                    f"[ERROR line] {line}"
+                )
         return hub
 
     def __get_connection(self, line: str) -> dict[str, Any]:
@@ -96,7 +106,9 @@ class MapDict(BaseModel):
         )
         match_line = pattern.match(line)
         if not match_line:
-            raise ValueError(f"The line --{line}-- has an invalid syntax.")
+            raise ValueError(
+                "Invalid Syntax found\n"
+                f"[ERROR line] {line}")
         connection = match_line.groupdict()
         metadata = connection["metadata"]
         connection["metadata"] = {}
@@ -118,39 +130,39 @@ class MapDict(BaseModel):
                     continue
                 if "nb_drones:" in line:
                     drones_number = self.__get_drone_numbers(line)
-                    self.__parsed_map.append(drones_number)
+                    self.__parsed_map[line] = drones_number
                     nb_drones.append(drones_number)
                     if len(nb_drones) > 1:
                         raise ValueError(
-                            f"\n[line] {line}\n"
                             "Duplicate definition of 'nb_drones' found."
+                            f"\n[ERROR line] {line}"
                         )
                 elif any(
                     hub_type in line
                     for hub_type in ("start_hub:", "end_hub:", "hub:")
                 ):
                     hub = self.__get_hub(line)
-                    self.__parsed_map.append(hub)
+                    self.__parsed_map[line] = hub
                     name = hub["name"]
                     h_type = hub["type"]
-                    h_coordinate = (hub["x"], hub["y"])
+                    h_coordinate = (int(hub["x"]), int(hub["y"]))
                     if name in names:
                         raise ValueError(
-                            f"\n[line] {line}\n"
                             f"The hub named '{name}' "
                             "has already been defined."
+                            f"\n[ERROR line] {line}"
                         )
                     if h_type in types:
                         raise ValueError(
-                            f"\n[line] {line}\n"
                             f"'{h_type}' has already been defined.\n"
                             f"There can only be one'{h_type}'."
+                            f"\nERROR line] {line}"
                         )
                     if h_coordinate in coordinates:
                         raise ValueError(
-                            f"\n[line] {line}\n"
-                            f"'the coordinate {h_coordinate}' is already used"
+                            f"the coordinate '{h_coordinate}' is already used"
                             "by another Hub."
+                            f"\n[ERROR line] {line}"
                         )
                     coordinates.append(h_coordinate)
                     names.append(name)
@@ -158,7 +170,7 @@ class MapDict(BaseModel):
                         types.append(h_type)
                 elif "connection:" in line:
                     connection = self.__get_connection(line)
-                    self.__parsed_map.append(connection)
+                    self.__parsed_map[line] = connection
                 else:
                     raise ValueError(
                         f"The line '{line}' has an invalid syntax."
@@ -168,7 +180,7 @@ class MapDict(BaseModel):
                     "There must be one start_hub and one end_hub."
                 )
 
-    def parse_map_dict(self) -> list[dict[str, Any]]:
+    def parse_map_dict(self) -> dict[str, dict[str, Any]]:
         """Return the list of dictionary representation of the mapped file."""
         return self.__parsed_map
 
@@ -176,7 +188,9 @@ class MapDict(BaseModel):
 class MainParser(BaseModel):
     """A Top Parser that a Json_File representation of the map."""
 
-    __map_dict: list[dict[str, Any]] = PrivateAttr(default_factory=list)
+    __map_dict: dict[str, dict[str, Any]] = PrivateAttr(
+        default_factory=dict
+    )
     __nb_drones: int = PrivateAttr()
     __hubs: dict[str, Hub] = PrivateAttr(default_factory=dict)
     __drones: list[Drone] = PrivateAttr(default_factory=list)
@@ -186,27 +200,41 @@ class MainParser(BaseModel):
         self.__map_dict = MapDict().parse_map_dict()
         self.__store_dicts()
         if not 0 < self.__nb_drones <= 1000:
+            line = list(self.__map_dict.keys())[0]
             raise ValueError(
-                "The nbr_drones should be 0 < nbr_drones <= 1000"
+                "The nbr_drones should be 0 < nbr_drones <= 1000.\n"
+                f"[ERROR line] {line}"
             )
         self.__init_drones()
 
     def __store_dicts(self) -> None:
         """Store parsed drone, hub, and connection dictionaries."""
-        dicts = self.__map_dict
+        dicts = list(self.__map_dict.values())
         if dicts and dicts[0].get("nb_drones") is None:
+            line = list(self.__map_dict.keys())[0]
             raise ValueError(
                 "The first line should start with the"
-                " definition of numbers of drones."
+                " definition of numbers of drones.\n"
+                f"[ERROR line] {line}"
             )
-        while self.__map_dict:
-            dct = self.__map_dict.pop(0)
-            if dct.get("nb_drones") is not None:
-                self.__nb_drones = dct["nb_drones"]
-            elif dct.get("name"):
-                self.__store_hubs(dct)
-            elif dct.get("hub_a"):
-                self.__connect_hubs(dct)
+        for line, map_dct in self.__map_dict.items():
+            dct = map_dct
+            try:
+                if dct.get("nb_drones") is not None:
+                    self.__nb_drones = dct["nb_drones"]
+                elif dct.get("name"):
+                    self.__store_hubs(dct)
+                elif dct.get("hub_a"):
+                    self.__connect_hubs(dct)
+            except ValidationError:
+                raise ValueError(
+                    f"The line '{line}' has an invalid syntax."
+                )
+            except ValueError as e:
+                raise ValueError(
+                    f"{e}\n"
+                    f"[ERROR line] {line}"
+                )
 
     def __store_hubs(self, hub: dict[str, Any]) -> None:
         """Validate and store a parsed hub in the hub collection."""
