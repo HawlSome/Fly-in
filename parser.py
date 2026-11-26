@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/26 16:13:32 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/26 18:47:52 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -113,7 +113,7 @@ class MapDict(BaseModel):
         coordinates: list[tuple[int, ...]] = []
         with path.open(mode="r") as opened_file:
             for line in opened_file:
-                line = self.__trim_comments(line).lower()
+                line = self.__trim_comments(line)
                 if not line.strip():
                     continue
                 if "nb_drones:" in line:
