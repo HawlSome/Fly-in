@@ -52,7 +52,7 @@ The program looks for maps in a `maps/` directory with strictly this structure:
 ```
 maps/
 ├── level_name_x/
-│   ├── map_name.txt
+│   ├── map_file
 │   └── ...
 ├── level_name_y/
 │   └── ...
@@ -170,10 +170,10 @@ Finally, `track_drones_move()` groups all positions by turn and prints them in t
 - `MainParser` builds validated pydantic `Hub`, `HubMetadata`, `ConnectionMetadata` and `Drone` objects and wires the bidirectional connections.
 ### Complexity and memory
  
-Let `V` be the number of zones, `E` the number of connections, `D` the number of drones and `P`the length of the path.
+Let `V` be the number of zones, `E` the number of connections, `D` the number of drones, `P`the length of the path and `S` the number of edges out of the start_hub.
  
 - One Dijkstra run: `O((V + E) log V)` (each edge relaxation also does an `O(cost)` capacity check).
-- Whole simulation: roughly `O(D · P · (V + E) log V)`.
+- Whole simulation: roughly `O(D · (S + 2) · (V + E) log V)`.
 - Memory: `O(V + E)` for the graph plus `O(D · P)` for the reservation tables and recorded moves.
 - Paths are **recomputed** for each drone (they depend on previous reservations), not cached.
 ### Limitations
