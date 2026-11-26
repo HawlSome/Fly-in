@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   main.py                                              :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 20:14:42 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/26 15:55:47 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -44,7 +44,7 @@ if __name__ == "__main__":
             "Make sure that the map respect this structure:\n"
             "maps/\n"
             "└── level_name/\n"
-            "  └── maps.txt\n"
+            "  └── maps_file\n"
             "└── level_name/\n"
             "...\n"
             "And make sure that each file/directory has the right persmission."
