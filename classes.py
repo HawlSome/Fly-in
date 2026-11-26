@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   classes.py                                           :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 16:18:58 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/26 13:09:07 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,7 +15,6 @@
 from typing import Any
 from enums import ZoneType, HubType
 from pydantic import BaseModel, Field, model_validator, ConfigDict
-from sys import maxsize
 from PIL.ImageColor import getrgb
 
 
@@ -50,24 +49,14 @@ class Hub(BaseModel):
 
     def model_post_init(self, _: Any) -> None:
         """Initialize necessary attribute values of this model."""
-        def move_cost_setter() -> None:
-            """Initialize the move cost of the current Hub."""
-            metadata = self.metadata
-            zone = metadata.zone
-            self.move_cost = {
-                ZoneType.BLOCKED: 0,
-                ZoneType.NORMAL: 1,
-                ZoneType.PRIORITY: 1,
-                ZoneType.RESTRICTED: 2
-            }[zone]
-
-        def max_drone_per_type_setter() -> None:
-            """Set the start and the end with illimited max_drones."""
-            if self.type == HubType.END or self.type == HubType.START:
-                self.metadata.max_drones = maxsize
-
-        move_cost_setter()
-        max_drone_per_type_setter()
+        metadata = self.metadata
+        zone = metadata.zone
+        self.move_cost = {
+            ZoneType.BLOCKED: 0,
+            ZoneType.NORMAL: 1,
+            ZoneType.PRIORITY: 1,
+            ZoneType.RESTRICTED: 2
+        }[zone]
 
     @model_validator(mode="after")
     def validate_cost_type(self) -> "Hub":
@@ -140,7 +129,10 @@ class Drone(BaseModel):
                 )
             if not check_mode:
                 origin.link_track[dest.name][i] += 1
-        if dest.hub_track[turn_to_dest] + 1 > dest.metadata.max_drones:
+        if (
+            dest.type == HubType.HUB and
+            dest.hub_track[turn_to_dest] + 1 > dest.metadata.max_drones
+        ):
             raise CapacityError(
                 f"The hub '{dest.name}' has already max dones."
             )
