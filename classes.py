@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/26 17:48:16 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/26 18:42:26 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -91,7 +91,7 @@ class Hub(BaseModel):
     @property
     def color(self) -> tuple[int, ...]:
         """Return the rgb color of the actual hub."""
-        import random
+        from time import time
         try:
             r, g, b, *_ = getrgb(self.metadata.color)
         except Exception:
@@ -99,8 +99,8 @@ class Hub(BaseModel):
                 self.metadata.color and
                 self.metadata.color.lower() in "rainbow"
             ):
-                rgb = ["red", "green", "blue"]
-                color = random.choice(rgb)
+                rainbow = ["red", "green", "cyan", "orange"]
+                color = rainbow[int(time() / 0.3) % len(rainbow)]
                 r, g, b, *_ = getrgb(color)
             else:
                 r, g, b, *_ = getrgb("black")
