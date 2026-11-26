@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/26 20:22:33 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/26 21:28:51 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -199,12 +199,6 @@ class MainParser(BaseModel):
         """Initialize necessary attribute values of this model."""
         self.__map_dict = MapDict().parse_map_dict()
         self.__store_dicts()
-        if not 0 < self.__nb_drones <= 1000:
-            line = list(self.__map_dict.keys())[0]
-            raise ValueError(
-                "The nbr_drones should be 0 < nbr_drones <= 1000.\n"
-                f"[ERROR line] {line}"
-            )
         self.__init_drones()
 
     def __store_dicts(self) -> None:
@@ -222,13 +216,17 @@ class MainParser(BaseModel):
             try:
                 if dct.get("nb_drones") is not None:
                     self.__nb_drones = dct["nb_drones"]
+                    if not 0 < self.__nb_drones <= 1000:
+                        line = list(self.__map_dict.keys())[0]
+                        raise ValueError("Invalid Syntax found.")
                 elif dct.get("name"):
                     self.__store_hubs(dct)
                 elif dct.get("hub_a"):
                     self.__connect_hubs(dct)
             except ValidationError:
                 raise ValueError(
-                    f"The line '{line}' has an invalid syntax."
+                    "Invalid syntax found.\n"
+                    f"[ERROR line] {line}"
                 )
             except ValueError as e:
                 raise ValueError(
