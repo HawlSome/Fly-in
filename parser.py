@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 15:29:20 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/26 16:13:32 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -60,7 +60,7 @@ class MapDict(BaseModel):
         )
         match_line = pattern.fullmatch(line)
         if not match_line:
-            raise ValueError(f"The line --{line}-- is an invalid format.")
+            raise ValueError(f"The line --{line}-- has an invalid syntax.")
         drone_numbers = match_line.groupdict()
         drone_numbers["nb_drones"] = int(drone_numbers["nb_drones"])
         return drone_numbers
@@ -77,7 +77,7 @@ class MapDict(BaseModel):
         )
         match_line = pattern.fullmatch(line)
         if not match_line:
-            raise ValueError(f"The line --{line}-- is an invalid format.")
+            raise ValueError(f"The line --{line}-- has an invalid syntax.")
         hub = match_line.groupdict()
         metadata = hub["metadata"]
         hub["metadata"] = {}
@@ -96,7 +96,7 @@ class MapDict(BaseModel):
         )
         match_line = pattern.match(line)
         if not match_line:
-            raise ValueError(f"The line --{line}-- is an invalid format.")
+            raise ValueError(f"The line --{line}-- has an invalid syntax.")
         connection = match_line.groupdict()
         metadata = connection["metadata"]
         connection["metadata"] = {}
@@ -161,7 +161,7 @@ class MapDict(BaseModel):
                     self.__parsed_map.append(connection)
                 else:
                     raise ValueError(
-                        f"The line '{line}' contains invalid value."
+                        f"The line '{line}' has an invalid syntax."
                     )
             if len(types) != 2:
                 raise ValueError(
