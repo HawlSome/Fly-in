@@ -1,280 +1,354 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   parser.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/26 21:28:51 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 02:19:18 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A Module containing all the Parser Classes for the project."""
-from pydantic import BaseModel, ConfigDict, PrivateAttr, ValidationError
-from map_selector import MapSelector
-from pathlib import Path
-from typing import Any
-from classes import Hub, HubMetadata, Drone
-from enums import HubType
 import re
-from json import loads
+import sys
+from typing import Any
+from pydantic import ValidationError
+from classes import (
+    Hub, Drone, HubType, ZoneType, HubMetadata, ConnectionMetadata
+)
+from pathlib import Path
+from map_selector import MapSelector
+from helper import Helper
+from errors import LineError, EmptyFileError, MissingLineError
 
 
-class MapDict(BaseModel):
-    """A Top Parser that transform the map into a list of dict."""
+class Parser:
+    """A parser Class that help with parsing."""
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-    __map: Path = PrivateAttr(default_factory=Path)
-    __parsed_map: dict[str, dict[str, Any]] = PrivateAttr(default_factory=dict)
-
-    def model_post_init(self, _: Any) -> None:
-        """Initialize necessary attribute values of this model."""
-        self.__map = MapSelector().select_map()
+    def __init__(self) -> None:
+        """Initialize an instance of this class."""
+        self.__hubs: dict[str, Hub] = {}
+        self.__lines: dict[int, str] = {}
+        self.__drones: list[Drone] = []
+        self.__map: Path = MapSelector().select_map()
         self.__parse_file()
-
-    def __trim_comments(self, line: str) -> str:
-        """Trim a line until a comment character '#'."""
-        end = len(line)
-        if '#' in line:
-            end = line.index('#')
-        return line[:end].strip().strip('\n')
-
-    def __get_metadata(self, metadata: str) -> dict[str, Any]:
-        """Convert bracketed key-value metadata text into a dictionary."""
-        metadata = "{" + metadata.replace(" ", ", ") + "}"
-        metadata = re.sub(
-            r"(\w+)=(\w+)",
-            r'"\1": "\2"',
-            metadata
-        )
-        metadata_dict = loads(metadata)
-        return metadata_dict
-
-    def __get_drone_numbers(self, line: str) -> dict[str, str]:
-        """Parse and validate the drone count declaration."""
-        drone_numbers: dict[str, Any] = {}
-        pattern = re.compile(
-            r"^nb_drones:\s?(?P<nb_drones>(\+?)\d+)$"
-        )
-        match_line = pattern.fullmatch(line)
-        if not match_line:
-            raise ValueError(
-                "Invalid Syntax found\n"
-                f"[ERROR line] {line}")
-        drone_numbers = match_line.groupdict()
-        drone_numbers["nb_drones"] = int(drone_numbers["nb_drones"])
-        return drone_numbers
-
-    def __get_hub(self, line: str) -> dict[str, Any]:
-        """Parse a hub declaration into a dictionary."""
-        hub: dict[str, Any] = {}
-        pattern = re.compile(
-            r"^(?P<type>hub|start_hub|end_hub):\s{1}"
-            r"(?P<name>[^\s-]+)\s{1,}"
-            r"(?P<x>[+-]?\d+)\s{1,}"
-            r"(?P<y>[+-]?\d+)"
-            r"(\s{1,}\[(?P<metadata>[^\]]{0,})\]){0,1}$"
-        )
-        match_line = pattern.fullmatch(line)
-        if not match_line:
-            raise ValueError(
-                "Invalid Syntax found\n"
-                f"[ERROR line] {line}")
-        hub = match_line.groupdict()
-        metadata = hub["metadata"]
-        hub["metadata"] = {}
-        if metadata:
-            try:
-                hub["metadata"] = self.__get_metadata(metadata)
-            except Exception:
-                raise ValueError(
-                    "Invalid Syntax found.\n"
-                    f"[ERROR line] {line}"
-                )
-        return hub
-
-    def __get_connection(self, line: str) -> dict[str, Any]:
-        """Parse a hub connection declaration into a dictionary."""
-        connection: dict[str, Any] = {}
-        pattern = re.compile(
-            r"^connection:\s{0,}"
-            r"(?P<hub_a>[^\s-]+)-"
-            r"(?P<hub_b>[^\s-]+)"
-            r"(\s{1,}\[(?P<metadata>[^\]]{0,})\]){0,1}$"
-        )
-        match_line = pattern.match(line)
-        if not match_line:
-            raise ValueError(
-                "Invalid Syntax found\n"
-                f"[ERROR line] {line}")
-        connection = match_line.groupdict()
-        metadata = connection["metadata"]
-        connection["metadata"] = {}
-        if metadata:
-            connection["metadata"] = self.__get_metadata(metadata)
-        return connection
+        self.__parse_lines()
 
     def __parse_file(self) -> None:
-        """Read the map file and store its important value."""
-        path = Path(self.__map)
-        names: list[str] = []
-        nb_drones: list[dict[str, Any]] = []
-        types: list[str] = []
-        coordinates: list[tuple[int, ...]] = []
-        with path.open(mode="r") as opened_file:
-            for line in opened_file:
-                line = self.__trim_comments(line)
-                if not line.strip():
+        """Parse the map into a dict of line number and line."""
+        file = Path(self.__map)
+        with file.open(mode="r", encoding="utf-8") as opened_file:
+            for number, raw_line in enumerate(opened_file, start=1):
+                line = Helper.trim_comments(raw_line)
+                if not line:
                     continue
-                if "nb_drones:" in line:
-                    drones_number = self.__get_drone_numbers(line)
-                    self.__parsed_map[line] = drones_number
-                    nb_drones.append(drones_number)
-                    if len(nb_drones) > 1:
-                        raise ValueError(
-                            "Duplicate definition of 'nb_drones' found."
-                            f"\n[ERROR line] {line}"
-                        )
-                elif any(
-                    hub_type in line
-                    for hub_type in ("start_hub:", "end_hub:", "hub:")
-                ):
-                    hub = self.__get_hub(line)
-                    self.__parsed_map[line] = hub
-                    name = hub["name"]
-                    h_type = hub["type"]
-                    h_coordinate = (int(hub["x"]), int(hub["y"]))
-                    if name in names:
-                        raise ValueError(
-                            f"The hub named '{name}' "
-                            "has already been defined."
-                            f"\n[ERROR line] {line}"
-                        )
-                    if h_type in types:
-                        raise ValueError(
-                            f"'{h_type}' has already been defined.\n"
-                            f"There can only be one'{h_type}'."
-                            f"\nERROR line] {line}"
-                        )
-                    if h_coordinate in coordinates:
-                        raise ValueError(
-                            f"the coordinate '{h_coordinate}' is already used"
-                            "by another Hub."
-                            f"\n[ERROR line] {line}"
-                        )
-                    coordinates.append(h_coordinate)
-                    names.append(name)
-                    if h_type in ("start_hub", "end_hub"):
-                        types.append(h_type)
-                elif "connection:" in line:
-                    connection = self.__get_connection(line)
-                    self.__parsed_map[line] = connection
-                else:
-                    raise ValueError(
-                        f"The line '{line}' has an invalid syntax."
-                    )
-            if len(types) != 2:
-                raise ValueError(
-                    "There must be one start_hub and one end_hub."
-                )
+                self.__lines[number] = line
 
-    def parse_map_dict(self) -> dict[str, dict[str, Any]]:
-        """Return the list of dictionary representation of the mapped file."""
-        return self.__parsed_map
-
-
-class MainParser(BaseModel):
-    """A Top Parser that a Json_File representation of the map."""
-
-    __map_dict: dict[str, dict[str, Any]] = PrivateAttr(
-        default_factory=dict
-    )
-    __nb_drones: int = PrivateAttr()
-    __hubs: dict[str, Hub] = PrivateAttr(default_factory=dict)
-    __drones: list[Drone] = PrivateAttr(default_factory=list)
-
-    def model_post_init(self, _: Any) -> None:
-        """Initialize necessary attribute values of this model."""
-        self.__map_dict = MapDict().parse_map_dict()
-        self.__store_dicts()
-        self.__init_drones()
-
-    def __store_dicts(self) -> None:
-        """Store parsed drone, hub, and connection dictionaries."""
-        dicts = list(self.__map_dict.values())
-        if dicts and dicts[0].get("nb_drones") is None:
-            line = list(self.__map_dict.keys())[0]
-            raise ValueError(
-                "The first line should start with the"
-                " definition of numbers of drones.\n"
-                f"[ERROR line] {line}"
+    def __report_validation_error(
+        self, ve: ValidationError, *, line: str, num_line: int
+    ) -> None:
+        """Print every validation error of a line, then exit."""
+        for e in ve.errors():
+            value = e.get("input")
+            input_part = f"  Input: {value}\n" if value else ""
+            print(
+                f"[ERROR] {LineError.__name__}\n"
+                f"{input_part}"
+                f"  Error message: {e['msg']}\n"
+                f"[ERROR SOURCE] line{num_line} - {line}\n",
+                file=sys.stderr
             )
-        for line, map_dct in self.__map_dict.items():
-            dct = map_dct
-            try:
-                if dct.get("nb_drones") is not None:
-                    self.__nb_drones = dct["nb_drones"]
-                    if not 0 < self.__nb_drones <= 1000:
-                        line = list(self.__map_dict.keys())[0]
-                        raise ValueError("Invalid Syntax found.")
-                elif dct.get("name"):
-                    self.__store_hubs(dct)
-                elif dct.get("hub_a"):
-                    self.__connect_hubs(dct)
-            except ValidationError:
-                raise ValueError(
-                    "Invalid syntax found.\n"
-                    f"[ERROR line] {line}"
-                )
-            except ValueError as e:
-                raise ValueError(
-                    f"{e}\n"
-                    f"[ERROR line] {line}"
-                )
+        sys.exit(1)
 
-    def __store_hubs(self, hub: dict[str, Any]) -> None:
-        """Validate and store a parsed hub in the hub collection."""
-        from enums import ZoneType
-        if hub["metadata"].get("zone"):
-            hub["metadata"]["zone"] = (
-                ZoneType(hub["metadata"]["zone"])
+    def __parse_drone(self, *, line: str, num_line: int) -> None:
+        pattern = {
+            "nb_drones_key": r"^(?P<key>nb_drones):\s{1,}",
+            "nb_drones_values": r"(?P<value>\+?\d+)"
+        }
+        if num_line != min(self.__lines.keys()):
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                "The first line of the map file should be the nb_drones"
+                " definition. "
+                f"[ERROR SOURCE] line{num_line} - {line}"
             )
-        hub["metadata"] = HubMetadata.model_validate(
-            hub["metadata"]
-        )
-        hub["type"] = HubType(hub["type"])
-        self.__hubs.update(
-            {hub["name"]: Hub.model_validate(hub)}
-        )
+        remaining = line
+        result: dict[str, Any] = {
+            "key": "",
+            "value": ""
+        }
+        for k, v in pattern.items():
+            match = re.match(v, remaining)
+            if not match:
+                raise LineError(
+                    f"[ERROR] {LineError.__name__} - "
+                    f"Invalid '{k}': {remaining}\n"
+                    f"[ERROR SOURCE] line{num_line} - {line}"
+                )
+            result.update(match.groupdict())
+            remaining = remaining[match.end():]
+        if remaining:
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                f"Extra content found: {remaining}\n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
+            )
+        try:
+            nb_drones = int(result["value"])
+            if not 0 < nb_drones <= 1000:
+                raise ValueError
+        except ValueError:
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                f"value out of bound (1 - 1000): {result['value']}.\n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
+            ) from None
+        for i in range(1, nb_drones + 1):
+            self.__drones.append(Drone(id=i))
 
-    def __connect_hubs(self, connection: dict[str, Any]) -> None:
-        """Create a bidirectional hub connection from parsed data."""
-        from classes import ConnectionMetadata
-        hubs = self.__hubs
-        hub_a, hub_b, metadata = connection.values()
-        stored_hub_a: Hub | None = hubs.get(hub_a)
-        stored_hub_b: Hub | None = hubs.get(hub_b)
-        if not (stored_hub_b and stored_hub_a):
-            raise ValueError("A Hub Connection Error has happened.")
-        link_metadata = ConnectionMetadata.model_validate(metadata)
-        link_capacity = link_metadata.max_link_capacity
-        if stored_hub_a and stored_hub_a and (
-            stored_hub_b.name in stored_hub_a.neighbor or
-            stored_hub_a.name in stored_hub_b.neighbor
+    def __parse_hub_metadata(
+        self, *, metadata_str: str, line: str, num_line: int
+    ) -> HubMetadata | None:
+        metadata: HubMetadata | None = None
+        result: dict[str, Any] = {
+            "zone": "normal",
+            "max_drones": "1",
+            "color": "black"
+        }
+        remaining = metadata_str
+        pattern = re.compile(
+            r"(?P<key>zone|max_drones|color)=(?P<value>\w+)\s{0,}"
+        )
+        while remaining:
+            match = pattern.match(remaining)
+            if not match:
+                raise LineError(
+                    f"[ERROR] {LineError.__name__} - "
+                    f"Invalid syntax: {remaining!r} \n"
+                    f"[ERROR SOURCE] line{num_line} - {line}"
+                )
+            result[match.group("key")] = match.group("value")
+            remaining = remaining[match.end():]
+        try:
+            result["zone"] = ZoneType(result["zone"])
+        except ValueError:
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                f"Invalid zone: {result['zone']} \n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
+            ) from None
+        try:
+            metadata = HubMetadata.model_validate(result)
+        except ValidationError as ve:
+            self.__report_validation_error(ve, line=line, num_line=num_line)
+        return metadata
+
+    def __parse_hubs(
+        self, *, line: str, num_line: int, names: list[str],
+        types: list[str], coordinates: list[tuple[int, int]]
+    ) -> None:
+        pattern = {
+            "hub_type": r"^(?P<type>hub|start_hub|end_hub):\s{1}",
+            "hub_name": r"(?P<name>[^\s-]+)\s{1,}",
+            "hub_x": r"(?P<x>[+-]?\d+)\s{1,}",
+            "hub_y": r"(?P<y>[+-]?\d+)",
+            "hub_metadata": r"(\s{1,}\[(?P<metadata>[^\]]{0,})\]){0,1}$"
+        }
+        result: dict[str, Any] = {
+            key: "" for key in ("type", "name", "x", "y", "metadata")
+        }
+        remaining = line
+        for k, v in pattern.items():
+            match = re.match(v, remaining)
+            if not match:
+                raise LineError(
+                    f"[ERROR] {LineError.__name__} - "
+                    f"Invalid '{k}': {remaining!r} \n"
+                    f"[ERROR SOURCE] line{num_line} - {line}"
+                )
+            result.update(match.groupdict())
+            remaining = remaining[match.end():]
+        if remaining:
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                f"Extra content found: {remaining}\n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
+            )
+        if result["name"] in names:
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                f"duplicate name found: {result['name']}.\n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
+            )
+        x, y = int(result["x"]), int(result["y"])
+        if (x, y) in coordinates:
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                f"duplicate coordinate found: {(x, y)}.\n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
+            )
+        if (
+            result["type"] in ["start_hub", "end_hub"] and
+            result["type"] in types
         ):
-            raise ValueError(
-                f"The Hub Connection '{hub_a} - {hub_b}' already exists."
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                f"duplicate hub_type found: {result['type']}.\n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
             )
-        stored_hub_a.neighbor[stored_hub_b.name] = link_capacity
-        stored_hub_b.neighbor[stored_hub_a.name] = link_capacity
+        names.append(result["name"])
+        coordinates.append((x, y))
+        if result["type"] in ["start_hub", "end_hub"]:
+            types.append(result["type"])
+        result["type"] = HubType(result["type"])
+        metadata = self.__parse_hub_metadata(
+            metadata_str=result["metadata"] or "",
+            line=line, num_line=num_line
+        )
+        if not metadata:
+            metadata = HubMetadata()
+        result["metadata"] = metadata
+        try:
+            self.__hubs[result["name"]] = Hub.model_validate(result)
+        except ValidationError as ve:
+            self.__report_validation_error(ve, line=line, num_line=num_line)
 
-    def __init_drones(self) -> None:
-        """Initialize the configured number of drones."""
-        for i in range(self.__nb_drones):
-            drone = Drone(id=i + 1)
-            self.__drones.append(drone)
+    def __parse_connection_metadata(
+        self, *, metadata_str: str, line: str, num_line: int
+    ) -> ConnectionMetadata | None:
+        metadata: ConnectionMetadata | None = None
+        result: dict[str, Any] = {"max_link_capacity": "1"}
+        remaining = metadata_str
+        pattern = re.compile(
+            r"^(?P<key>max_link_capacity)=(?P<value>[\+\-]?\d+)\s{0,}"
+        )
+        while remaining:
+            match = pattern.match(remaining)
+            if not match:
+                raise LineError(
+                    f"[ERROR] {LineError.__name__} - "
+                    f"Invalid syntax: {remaining!r} \n"
+                    f"[ERROR SOURCE] line{num_line} - {line}"
+                )
+            result[match.group("key")] = match.group("value")
+            remaining = remaining[match.end():]
+        try:
+            metadata = ConnectionMetadata.model_validate(result)
+        except ValidationError as ve:
+            self.__report_validation_error(ve, line=line, num_line=num_line)
+        return metadata
+
+    def __parse_connections(self, *, line: str, num_line: int) -> None:
+        pattern = {
+            "connection_key": r"^connection:\s{0,}",
+            "hub_a": r"(?P<hub_a>[^\s-]+)-",
+            "hub_b": r"(?P<hub_b>[^\s-]+)",
+            "hub_metadata": r"(\s{1,}\[(?P<metadata>[^\]]{0,})\]){0,1}$"
+        }
+        result: dict[str, Any] = {
+            key: "" for key in ("hub_a", "hub_b", "metadata")
+        }
+        remaining = line
+        for k, v in pattern.items():
+            match = re.match(v, remaining)
+            if not match:
+                raise LineError(
+                    f"[ERROR] {LineError.__name__} - "
+                    f"Invalid '{k}': {remaining!r} \n"
+                    f"[ERROR SOURCE] line{num_line} - {line}"
+                )
+            result.update(match.groupdict())
+            remaining = remaining[match.end():]
+        if remaining:
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                f"Extra content found: {remaining}\n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
+            )
+        metadata = self.__parse_connection_metadata(
+            metadata_str=result["metadata"] or "",
+            line=line, num_line=num_line
+        )
+        if not metadata:
+            metadata = ConnectionMetadata()
+        hub_a = self.__hubs.get(result["hub_a"])
+        hub_b = self.__hubs.get(result["hub_b"])
+        if not hub_a:
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                f"Unknown hub: {result['hub_a']} \n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
+            )
+        if not hub_b:
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                f"Unknown hub: {result['hub_b']} \n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
+            )
+        if hub_a.name == hub_b.name:
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                f"A hub cannot be connected to itself: {hub_a.name}.\n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
+            )
+        if hub_a.name in hub_b.neighbor or hub_b.name in hub_a.neighbor:
+            raise LineError(
+                f"[ERROR] {LineError.__name__} - "
+                "Duplicate connection.\n"
+                f"[ERROR SOURCE] line{num_line} - {line}"
+            )
+        capacity = metadata.max_link_capacity
+        hub_a.neighbor[hub_b.name] = capacity
+        hub_b.neighbor[hub_a.name] = capacity
+
+    def __parse_lines(self) -> None:
+        names: list[str] = []
+        types: list[str] = []
+        coordinates: list[tuple[int, int]] = []
+        if not self.__lines:
+            raise EmptyFileError(
+                f"[ERROR] {EmptyFileError().__class__.__name__} - "
+                "No content has been found."
+            )
+        for num_line, line in self.__lines.items():
+            if line.startswith("nb_drones"):
+                self.__parse_drone(line=line, num_line=num_line)
+            elif line.startswith(("hub:", "start_hub:", "end_hub:")):
+                self.__parse_hubs(
+                    line=line, num_line=num_line, names=names,
+                    types=types, coordinates=coordinates
+                )
+            elif line.startswith("connection:"):
+                self.__parse_connections(line=line, num_line=num_line)
+            else:
+                raise LineError(
+                    f"[ERROR] {LineError.__name__} - "
+                    "Invalid syntax.\n"
+                    f"[ERROR SOURCE] line{num_line} - {line}"
+                )
+        if not self.__drones:
+            raise MissingLineError(
+                f"[ERROR] {MissingLineError.__name__} - "
+                "Missing 'nb_drones' definition."
+            )
+        if not len(types):
+            raise MissingLineError(
+                f"[ERROR] {MissingLineError.__name__} - "
+                "Missing 'start_hub' and 'end_hub' definitions."
+            )
+        if "start_hub" not in types:
+            raise MissingLineError(
+                f"[ERROR] {MissingLineError.__name__} - "
+                "Missing 'start_hub' definition."
+            )
+        if "end_hub" not in types:
+            raise MissingLineError(
+                f"[ERROR] {MissingLineError.__name__} - "
+                "Missing 'end_hub' definition."
+            )
 
     def parse(self) -> tuple[list[Drone], dict[str, Hub]]:
         """Return the list of initialized drones and Hubs."""
