@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   pathfinder.py                                        :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 18:50:23 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 14:10:38 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 01:59:30 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,7 +17,7 @@ from typing import Any
 from classes import Hub, Drone
 from sys import maxsize
 import heapq
-from errors import CapacityError
+from errors import CapacityError, PathError
 
 
 class PathFinder(BaseModel):
@@ -69,7 +69,7 @@ class PathFinder(BaseModel):
         hub_relaxation[origin.name] = (0, int(origin.priority))
         hub_to_visit = [(0, int(origin.priority), origin)]
         if not origin.neighbor:
-            raise ValueError(
+            raise PathError(
                 f"start_hub '{origin.name}' has no forward link"
             )
         while hub_to_visit:
