@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   errors.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/04 16:48:28 by varandri            #+#    #+#            #
-#   Updated: 2026/11/27 06:43:53 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 00:49:44 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -19,6 +19,24 @@ class LineError(Exception):
 
     def __init__(self, message: str = "Syntax Error found.") -> None:
         """Create an instance of a LineError."""
+        self.message = message
+        super().__init__(self.message)
+
+
+class MissingLineError(Exception):
+    """Class that represents an Error of missing map line."""
+
+    def __init__(self, message: str = "Missing necessary line.") -> None:
+        """Create an instance of a LineError."""
+        self.message = message
+        super().__init__(self.message)
+
+
+class EmptyFileError(Exception):
+    """Class that represents an Error of an empty map file."""
+
+    def __init__(self, message: str = "No content has been found.") -> None:
+        """Create an instance of a EmtyFileError."""
         self.message = message
         super().__init__(self.message)
 
