@@ -1,17 +1,26 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   errors.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/04 16:48:28 by varandri            #+#    #+#            #
-#   Updated: 2026/11/24 17:20:56 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/27 06:43:53 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """A file containing all the Error types used in this program."""
+
+
+class LineError(Exception):
+    """Class that represents an Error of map line."""
+
+    def __init__(self, message: str = "Syntax Error found.") -> None:
+        """Create an instance of a LineError."""
+        self.message = message
+        super().__init__(self.message)
 
 
 class MapDirNotFoundError(Exception):
