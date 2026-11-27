@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   classes.py                                           :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/26 20:08:38 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 02:13:32 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -30,7 +30,7 @@ class HubMetadata(BaseModel):
 class ConnectionMetadata(BaseModel):
     """A class representing the MetaData of a Hub Connection."""
 
-    max_link_capacity: int = Field(default=1, ge=0, le=1000)
+    max_link_capacity: int = Field(default=1, gt=0, le=1000)
     model_config = ConfigDict(extra="forbid")
 
 

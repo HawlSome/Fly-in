@@ -1,27 +1,30 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#                                                                             #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   main.py                                              :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/26 21:30:54 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 02:19:40 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """The main entry of the program."""
-from parser import MainParser
+from parser import Parser
 from simulation import Simulator
 from helper import Helper
 from visual import Visualizer
-from errors import MapDirNotFoundError, LevelNotFoundError, MapNotFoundError
+from errors import (
+    MapDirNotFoundError, LevelNotFoundError, MapNotFoundError, PathError,
+    LineError, EmptyFileError, MissingLineError
+)
 from pydantic import ValidationError
 
 if __name__ == "__main__":
     try:
-        drones, hubs = MainParser().parse()
+        drones, hubs = Parser().parse()
         simulator = Simulator(drones=drones, hubs=hubs)
         turn_track = simulator.track_drones_move()
         Helper.normalize_y_axis(hubs=hubs)
@@ -55,6 +58,13 @@ if __name__ == "__main__":
             f"[ERROR] - {e.__class__.__name__}: "
             f"{name} has no permission to be opened."
         )
+    except PathError as e:
+        print(
+            f"[ERROR] {e.__class__.__name__} - "
+            f"{e}"
+        )
+    except (LineError, EmptyFileError, MissingLineError) as e:
+        print(e)
     except ValidationError as ve:
         for error in ve.errors():
             print(
