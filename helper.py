@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/18 14:01:36 by varandri            #+#    #+#            #
-#   Updated: 2026/11/25 14:00:47 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/27 01:45:10 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -18,6 +18,14 @@ from enums import HubType
 
 class Helper:
     """A helper class that bundles all the helper methods."""
+
+    @staticmethod
+    def trim_comments(line: str) -> str:
+        """Trim a line until a comment character '#'."""
+        end = len(line)
+        if '#' in line:
+            end = line.index('#')
+        return line[:end].strip().strip('\n')
 
     @staticmethod
     def get_neighbor_link(link: str) -> str:
