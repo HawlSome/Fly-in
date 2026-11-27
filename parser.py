@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/28 02:19:18 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 02:24:20 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -69,6 +69,8 @@ class Parser:
             "nb_drones_values": r"(?P<value>\+?\d+)"
         }
         if num_line != min(self.__lines.keys()):
+            num_line = min(self.__lines.keys())
+            line = self.__lines[num_line]
             raise LineError(
                 f"[ERROR] {LineError.__name__} - "
                 "The first line of the map file should be the nb_drones"
