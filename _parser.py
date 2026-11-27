@@ -6,7 +6,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/27 01:40:33 by varandri            #+#    #+#            #
-#   Updated: 2026/11/27 07:29:48 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/27 08:04:52 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -30,6 +30,8 @@ class Parser:
         self.__lines: dict[int, str] = {}
         self.__drones: list[Drone] = []
         self.__map: Path = MapSelector().select_map()
+        self.__parse_file()
+        self.__parse_lines()
 
     def __parse_file(self) -> None:
         """Parse the map into a dict of line number and line."""
@@ -59,8 +61,8 @@ class Parser:
         if not 0 < drones <= 1000:
             raise LineError(
                 f"[ERROR] {LineError.__class__.__name__}: "
-                "The fist line should always be the first non"
-                " commented line.\n"
+                "The nb_drones values should be a non null integer"
+                " and be <= 1000.\n"
                 f"[ERROR SOURCE] {line}. (at line: {num_line})"
             )
         for i in range(1, (drones + 1)):
@@ -86,7 +88,7 @@ class Parser:
         except Exception:
             raise LineError(
                 f"[ERROR] {LineError.__class__.__name__}: "
-                f"'{split_line[1].strip}' is not a valid Integer.\n"
+                f"'{split_line[1].strip()}' is not a valid Integer.\n"
                 f"[ERROR SOURCE] {line}. (at line: {num_line})\n"
             )
 
@@ -109,7 +111,23 @@ class Parser:
             pass
 
     def __check_hub_lines(self, line: str, num_line: int) -> None:
-        pass
+        pattern = re.compile(
+            r"^(?P<type>hub|start_hub|end_hub):\s{1}"
+            r"(?P<name>.+)\s{1,}"
+            r"(?P<x>.+)\s{1,}"
+            r"(?P<y>.+)"
+            r"(\s{1,}\[(?P<metadata>[^\]]{0,})\]){0,1}$"
+        )
+        match_line = pattern.fullmatch(line)
+        if not match_line:
+            raise LineError(
+                f"[ERROR] {LineError.__class__.__name__}: "
+                f"'{line.split()[0]}' is not a valid key.\n"
+                f"[ERROR SOURCE] {line}. (at line: {num_line})\n"
+            )
+        check_line_hub = match_line.groupdict()
+        name = check_line_hub["name"]
+        
 
     def __check_hub_metadata(self, h_metadata: str) -> None:
         pass
@@ -124,4 +142,6 @@ class Parser:
         pass
 
     def __parse_lines(self) -> None:
-        pass
+        for num_line, line in self.__lines.items():
+            if "nb_drones" in line:
+                self.__parse_drone_lines(line, num_line)
