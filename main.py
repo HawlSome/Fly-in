@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/28 18:39:34 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 22:39:51 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -21,16 +21,12 @@ from errors import (
     LineError, EmptyFileError, MissingLineError
 )
 from pydantic import ValidationError
-import argparse
 
 if __name__ == "__main__":
     try:
-        parser = argparse.ArgumentParser()
-        parser.add_argument("--capacity-flag", default=False)
-        flag = parser.parse_args().capacity_flag
         drones, hubs = Parser().parse()
         simulator = Simulator(drones=drones, hubs=hubs)
-        turn_track = simulator.track_drones_move(flag)
+        turn_track = simulator.track_drones_move()
         Helper.normalize_y_axis(hubs=hubs)
         Helper.scale_coordinate(hubs=hubs)
         visualizer = Visualizer(
