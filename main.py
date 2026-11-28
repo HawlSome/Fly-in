@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/28 22:39:51 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 15:30:13 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -40,7 +40,7 @@ if __name__ == "__main__":
         )
     except (
         MapDirNotFoundError, LevelNotFoundError,
-        MapNotFoundError, IsADirectoryError
+        MapNotFoundError, IsADirectoryError, FileNotFoundError
     ) as e:
         print(
             f"[Error] - {e.__class__.__name__}: {e}\n"

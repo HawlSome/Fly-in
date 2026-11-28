@@ -203,6 +203,6 @@ The visualizer is a raylib window that renders the network and animates the dron
 ### Use of AI
 
 - **Documentation:** Helped with the writing of the README.md and the Docstrings.
-- **Parser test:** Helped withe writting map with edge case syntax to test the parser.
+- **Parser test:** Helped withe writting map with edge case syntax to test the parser of the program.
 - **Logic test:** Helped with the testing of some core logics(chosing the best path, capacity of hubs, possible collision of drones)
  
