@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   classes.py                                           :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 18:33:01 by varandri            #+#    #+#            #
-#   Updated: 2026/11/28 02:13:32 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 14:32:23 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -23,7 +23,7 @@ class HubMetadata(BaseModel):
 
     zone: ZoneType = Field(default=ZoneType.NORMAL)
     color: str | None = Field(default=None)
-    max_drones: int = Field(default=1, ge=0, le=1000)
+    max_drones: int = Field(default=1, gt=0, le=1000)
     model_config = ConfigDict(extra="forbid")
 
 
@@ -67,7 +67,7 @@ class Hub(BaseModel):
         ):
             raise ValueError(
                 f"The {self.type.value} '{self.name}' can't be set as"
-                " a 'BLOCKED' zone"
+                " a 'blocked' zone"
             )
         return self
 

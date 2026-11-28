@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   parser.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 17:26:47 by varandri            #+#    #+#            #
-#   Updated: 2026/11/28 02:24:20 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 14:51:03 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -56,7 +56,7 @@ class Parser:
             input_part = f"  Input: {value}\n" if value else ""
             print(
                 f"[ERROR] {LineError.__name__}\n"
-                f"{input_part}"
+                f"{input_part if 'blocked' not in e['msg'] else ''}"
                 f"  Error message: {e['msg']}\n"
                 f"[ERROR SOURCE] line{num_line} - {line}\n",
                 file=sys.stderr
@@ -64,6 +64,7 @@ class Parser:
         sys.exit(1)
 
     def __parse_drone(self, *, line: str, num_line: int) -> None:
+        """Parse the drone line."""
         pattern = {
             "nb_drones_key": r"^(?P<key>nb_drones):\s{1,}",
             "nb_drones_values": r"(?P<value>\+?\d+)"
@@ -74,7 +75,7 @@ class Parser:
             raise LineError(
                 f"[ERROR] {LineError.__name__} - "
                 "The first line of the map file should be the nb_drones"
-                " definition. "
+                " definition.\n"
                 f"[ERROR SOURCE] line{num_line} - {line}"
             )
         remaining = line
@@ -114,6 +115,7 @@ class Parser:
     def __parse_hub_metadata(
         self, *, metadata_str: str, line: str, num_line: int
     ) -> HubMetadata | None:
+        """Parse the hub_metada."""
         metadata: HubMetadata | None = None
         result: dict[str, Any] = {
             "zone": "normal",
@@ -122,7 +124,7 @@ class Parser:
         }
         remaining = metadata_str
         pattern = re.compile(
-            r"(?P<key>zone|max_drones|color)=(?P<value>\w+)\s{0,}"
+            r"\s{0,}(?P<key>zone|max_drones|color)=(?P<value>\w+)\s{0,}"
         )
         while remaining:
             match = pattern.match(remaining)
@@ -152,8 +154,9 @@ class Parser:
         self, *, line: str, num_line: int, names: list[str],
         types: list[str], coordinates: list[tuple[int, int]]
     ) -> None:
+        """Parse the hub lines."""
         pattern = {
-            "hub_type": r"^(?P<type>hub|start_hub|end_hub):\s{1}",
+            "hub_type": r"^(?P<type>hub|start_hub|end_hub):\s{1,}",
             "hub_name": r"(?P<name>[^\s-]+)\s{1,}",
             "hub_x": r"(?P<x>[+-]?\d+)\s{1,}",
             "hub_y": r"(?P<y>[+-]?\d+)",
@@ -221,11 +224,12 @@ class Parser:
     def __parse_connection_metadata(
         self, *, metadata_str: str, line: str, num_line: int
     ) -> ConnectionMetadata | None:
+        """Parse the connection metadata."""
         metadata: ConnectionMetadata | None = None
         result: dict[str, Any] = {"max_link_capacity": "1"}
         remaining = metadata_str
         pattern = re.compile(
-            r"^(?P<key>max_link_capacity)=(?P<value>[\+\-]?\d+)\s{0,}"
+            r"\s{0,}(?P<key>max_link_capacity)=(?P<value>[\+\-]?\d+)\s{0,}"
         )
         while remaining:
             match = pattern.match(remaining)
@@ -244,11 +248,12 @@ class Parser:
         return metadata
 
     def __parse_connections(self, *, line: str, num_line: int) -> None:
+        """Parse the connection lines."""
         pattern = {
             "connection_key": r"^connection:\s{0,}",
             "hub_a": r"(?P<hub_a>[^\s-]+)-",
             "hub_b": r"(?P<hub_b>[^\s-]+)",
-            "hub_metadata": r"(\s{1,}\[(?P<metadata>[^\]]{0,})\]){0,1}$"
+            "connection_metadata": r"(\s{1,}\[(?P<metadata>[^\]]{0,})\]){0,1}$"
         }
         result: dict[str, Any] = {
             key: "" for key in ("hub_a", "hub_b", "metadata")
@@ -307,6 +312,7 @@ class Parser:
         hub_b.neighbor[hub_a.name] = capacity
 
     def __parse_lines(self) -> None:
+        """Parse through all lines."""
         names: list[str] = []
         types: list[str] = []
         coordinates: list[tuple[int, int]] = []
@@ -328,7 +334,7 @@ class Parser:
             else:
                 raise LineError(
                     f"[ERROR] {LineError.__name__} - "
-                    "Invalid syntax.\n"
+                    "Unkown syntax.\n"
                     f"[ERROR SOURCE] line{num_line} - {line}"
                 )
         if not self.__drones:

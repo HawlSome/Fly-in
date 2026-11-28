@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 1                                                                #
+#                                                                             #
 #                                                          :::      ::::::::  #
 #   main.py                                              :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: varandri <varandri@student.42antananarivo.   +#+  +:+       +#+       #
+#   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/28 02:19:40 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 14:14:59 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -58,6 +58,11 @@ if __name__ == "__main__":
             f"[ERROR] - {e.__class__.__name__}: "
             f"{name} has no permission to be opened."
         )
+    except UnicodeDecodeError as e:
+        print(
+            f"[ERROR] - {e.__class__.__name__}: "
+            "The map file contains a non_utf8 content"
+        )
     except PathError as e:
         print(
             f"[ERROR] {e.__class__.__name__} - "
@@ -65,6 +70,59 @@ if __name__ == "__main__":
         )
     except (LineError, EmptyFileError, MissingLineError) as e:
         print(e)
+        if any(
+            keys in str(e) for keys in
+            ("hub_type", "hub_name", "hub_x", "hub_y", "hub_metadata")
+        ):
+            print(
+                "Expected fornmat: hub_type: hub_name hub_x "
+                "hub_y [hub_metadata] \n"
+                "  hub_type: start_hub | hub | end_hub\n"
+                "  hub_name: str (no space, no dashes)\n"
+                "  hub_x and hub_y: integer (-100 <= values <= 100)\n"
+                "  hub_metadata: Optional (key=value)\n"
+            )
+        if any(
+            keys in str(e) for keys in
+            {
+                "connection_key", "hub_a", "hub_b", "connection_metadata",
+                "Unknown hub"
+            }
+        ):
+            print(
+                "Expected fornmat: connection: hub_a-hub_b "
+                "[connection_metadata]\n"
+                "  hub_a and hub_b: a valid hub_name that has already"
+                " been defined.\n"
+                "  connection_metadata: Optional (key=value)\n"
+            )
+        if 'Invalid syntax' in str(e):
+            print(
+                "Expected fornmat: [key=value key=value ...]\n"
+                "  key: color | max_drones | zone | max_link_capacity\n"
+                "  value: int (for max_drones | max_link_capacity) "
+                "or str for (zone | color)\n"
+            )
+        if "Unkown" in str(e):
+            print(
+                "Expected fornmat: hub_type: hub_name hub_x "
+                "hub_y [hub_metadata] \n"
+                "  hub_type: start_hub | hub | end_hub\n"
+                "  hub_name: str (no space, no dashes)\n"
+                "  hub_x and hub_y: integer (-100 <= values <= 100)\n"
+                "  hub_metadata: Optional (key=value)\n"
+            )
+            print(
+                "or\n\n"
+                "connection: hub_a-hub_b [connection_metadata]\n"
+                "  hub_a and hub_b: a valid hub_name that has already"
+                " been defined.\n"
+                "  connection_metadata: Optional (key=value)\n"
+            )
+        if "Invalid zone" in str(e):
+            print(
+                "Expected zone value: normal | restricted | blocked | priority"
+            )
     except ValidationError as ve:
         for error in ve.errors():
             print(

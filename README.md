@@ -173,7 +173,7 @@ Finally, `track_drones_move()` groups all positions by turn and prints them in t
 Let `V` be the number of zones, `E` the number of connections, `D` the number of drones, `P`the length of the path and `S` the number of edges out of the start_hub.
  
 - One Dijkstra run: `O((V + E) log V)` (each edge relaxation also does an `O(cost)` capacity check).
-- Whole simulation: roughly `O(D · (S + 2) · (V + E) log V)`.
+- Whole simulation: roughly `O(D · (3S) · (V + E) log V)`.
 - Memory: `O(V + E)` for the graph plus `O(D · P)` for the reservation tables and recorded moves.
 - Paths are **recomputed** for each drone (they depend on previous reservations), not cached.
 ### Limitations
@@ -203,5 +203,6 @@ The visualizer is a raylib window that renders the network and animates the dron
 ### Use of AI
 
 - **Documentation:** Helped with the writing of the README.md and the Docstrings.
+- **Parser test:** Helped withe writting map with edge case syntax to test the parser.
 - **Logic test:** Helped with the testing of some core logics(chosing the best path, capacity of hubs, possible collision of drones)
  
