@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/01 14:12:06 by varandri            #+#    #+#            #
-#   Updated: 2026/11/26 19:57:13 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 18:41:15 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -161,7 +161,7 @@ class Simulator(BaseModel):
             self.__starts[drone.id] = chosen_start_path
             self.__move_through_path(drone=drone, chosen_path=path)
 
-    def track_drones_move(self) -> dict[int, Any]:
+    def track_drones_move(self, arg: bool = False) -> dict[int, Any]:
         """Run the simulation of the drones."""
         turn_track: dict[int, Any] = {}
         self.__move_all_drones()
@@ -180,6 +180,19 @@ class Simulator(BaseModel):
                         self.hubs[hub].type == HubType.START
                     ):
                         continue
-                    print(f"D{d}-{hub}", end=" ")
+                    if not arg:
+                        print(f"D{d}-{hub}", end=" ")
+                    else:
+                        cap = len(drone)
+                        mx = 1
+                        if "-" in hub:
+                            a, b = hub.split("-")
+                            mx = self.hubs[a].neighbor[b]
+                        else:
+                            mx = self.hubs[hub].metadata.max_drones
+                        print(
+                            f"{'Zone' if '-' not in hub else 'Connection'} {hub}: {cap}/{mx}"
+                            , end="  "
+                        )
             print()
         return turn_track
