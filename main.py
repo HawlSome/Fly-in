@@ -7,7 +7,7 @@
 #   By: varandri <varandri@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/02 07:10:46 by varandri            #+#    #+#            #
-#   Updated: 2026/11/28 14:14:59 by varandri           ###   ########.fr      #
+#   Updated: 2026/11/28 15:04:57 by varandri           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -126,7 +126,7 @@ if __name__ == "__main__":
     except ValidationError as ve:
         for error in ve.errors():
             print(
-                f"[ERROR] - {error["type"]}: {error["msg"].split(", ", 1)[-1]}"
+                f"[ERROR] - {error['type']}: {error['msg'].split(', ', 1)[-1]}"
             )
             if "[ERROR line]" in error["msg"]:
                 print(

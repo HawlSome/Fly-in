@@ -6,7 +6,7 @@
 #    By: varandri <varandri@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/15 17:27:32 by varandri          #+#    #+#              #
-#    Updated: 2026/11/23 17:08:11 by varandri         ###   ########.fr        #
+#    Updated: 2026/11/28 15:04:40 by varandri         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -25,7 +25,7 @@ debug: install
 clean:
 	@find . -type d -name "*cache*" | xargs rm -rf
 
-lint:
+lint: install
 	@$(FLAKE8) . --exclude "*env*"
 	@$(MYPY) . --warn-return-any \
 	--warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs \
